@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { ZohoTimesheetDraft } from "@/lib/zoho-timesheet";
 import type { DailyEntry, WeeklyReport } from "@/types";
 
 interface ReviewPayload {
@@ -22,6 +23,10 @@ export default function WeeklyReviewPage() {
   const [editedBody, setEditedBody] = useState("");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
+  const [zohoDraft, setZohoDraft] = useState<ZohoTimesheetDraft | null>(null);
+  const [zohoUsedLlm, setZohoUsedLlm] = useState(false);
+  const [zohoLoading, setZohoLoading] = useState(false);
+  const [zohoFillLoading, setZohoFillLoading] = useState(false);
 
   async function loadReview() {
     setLoading(true);
@@ -115,6 +120,84 @@ export default function WeeklyReviewPage() {
     }
   }
 
+  async function generateZohoTimesheet() {
+    setMessage(null);
+    setZohoLoading(true);
+    try {
+      const response = await fetch("/api/zoho-timesheet/generate", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) {
+        setMessage(result.error ?? "Zoho timesheet generation failed");
+        return;
+      }
+      setZohoDraft(result.draft);
+      setZohoUsedLlm(Boolean(result.usedLlm));
+      setMessage(
+        result.usedLlm
+          ? "Zoho timesheet draft generated with LLM grouping"
+          : "Zoho timesheet draft generated (fallback without LLM)"
+      );
+    } finally {
+      setZohoLoading(false);
+    }
+  }
+
+  async function copyZohoTimesheet() {
+    if (!zohoDraft) return;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(zohoDraft, null, 2));
+      setMessage("Zoho timesheet JSON copied to clipboard");
+    } catch {
+      setMessage("Could not copy Zoho timesheet");
+    }
+  }
+
+  async function copyZohoBookmarklet() {
+    setMessage(null);
+    try {
+      const response = await fetch("/api/zoho-timesheet/bookmarklet");
+      const result = await response.json();
+      if (!response.ok) {
+        setMessage(result.error ?? "Could not build bookmarklet");
+        return;
+      }
+      await navigator.clipboard.writeText(result.bookmarklet);
+      setMessage(
+        "Bookmarklet copied. Create a bookmark, paste this as the URL, name it Fill Zoho Timesheet."
+      );
+    } catch {
+      setMessage("Could not copy bookmarklet");
+    }
+  }
+
+  async function fillZohoInBrowser() {
+    if (!zohoDraft) return;
+    setMessage(null);
+    setZohoFillLoading(true);
+    try {
+      const response = await fetch("/api/zoho-timesheet/fill", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ draft: zohoDraft }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setMessage(result.error ?? "Could not start Zoho browser fill");
+        return;
+      }
+      setMessage(result.message ?? "Chromium opened for Zoho fill");
+    } catch {
+      setMessage("Could not start Zoho browser fill");
+    } finally {
+      setZohoFillLoading(false);
+    }
+  }
+
+  const zohoDates = useMemo(() => {
+    if (!zohoDraft) return [];
+    return Object.keys(zohoDraft.daily_totals).sort();
+  }, [zohoDraft]);
+
   if (loading) {
     return <p className="text-sm text-slate-500">Loading weekly review...</p>;
   }
@@ -207,6 +290,128 @@ export default function WeeklyReviewPage() {
           {message && <p className="text-sm text-brand-700">{message}</p>}
         </section>
       </div>
+
+      <section className="card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-medium">Zoho timesheet draft</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Keeps default Stand-up rows, then consolidates weekly work into at most 2 ABM - AIPD
+              work rows.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              data-testid="generate-zoho-timesheet"
+              className="btn-primary"
+              onClick={generateZohoTimesheet}
+              disabled={zohoLoading || !data?.sourceEntries.length}
+            >
+              {zohoLoading ? "Generating..." : zohoDraft ? "Regenerate Zoho draft" : "Generate Zoho draft"}
+            </button>
+            <button
+              type="button"
+              data-testid="fill-zoho-browser"
+              className="btn-primary"
+              onClick={fillZohoInBrowser}
+              disabled={!zohoDraft || zohoFillLoading}
+            >
+              {zohoFillLoading ? "Opening browser..." : "Fill in Zoho browser"}
+            </button>
+            <button
+              type="button"
+              data-testid="copy-zoho-timesheet"
+              className="btn-secondary"
+              onClick={copyZohoTimesheet}
+              disabled={!zohoDraft}
+            >
+              Copy JSON
+            </button>
+            <button
+              type="button"
+              data-testid="copy-zoho-bookmarklet"
+              className="btn-secondary"
+              onClick={copyZohoBookmarklet}
+            >
+              Copy fill bookmarklet
+            </button>
+          </div>
+        </div>
+
+        <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-600">
+          <li>Generate the Zoho draft.</li>
+          <li>
+            Click <strong>Fill in Zoho browser</strong> (local app only). Chromium opens with a
+            saved login profile.
+          </li>
+          <li>Log into Zoho if needed, then open Time Tracker → Weekly Log for that week.</li>
+          <li>Wait for the grid to fill. Review Project/Job/hours — then Save manually in Zoho.</li>
+        </ol>
+        <p className="text-xs text-slate-500">
+          First run: <code className="rounded bg-slate-100 px-1">npx playwright install chromium</code>
+          . Fallback:{" "}
+          <a className="text-brand-700 underline" href="/zoho-fill">
+            bookmarklet install
+          </a>{" "}
+          + Copy JSON.
+        </p>
+
+        {zohoDraft && (
+          <>
+            <p className="text-sm text-slate-600">
+              Week {zohoDraft.week.start_date} to {zohoDraft.week.end_date} · Total{" "}
+              {zohoDraft.week.total_hours}
+              {zohoUsedLlm ? " · LLM grouping" : " · fallback grouping"}
+            </p>
+            <div className="overflow-x-auto">
+              <table className="min-w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="px-2 py-2 font-medium">#</th>
+                    <th className="px-2 py-2 font-medium">Project</th>
+                    <th className="px-2 py-2 font-medium">Job</th>
+                    <th className="px-2 py-2 font-medium">Work item</th>
+                    {zohoDates.map((date) => (
+                      <th key={date} className="px-2 py-2 font-medium whitespace-nowrap">
+                        {date.slice(5)}
+                      </th>
+                    ))}
+                    <th className="px-2 py-2 font-medium">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {zohoDraft.entries.map((row) => (
+                    <tr key={`${row.serial_number}-${row.work_item}`} className="border-b border-slate-100">
+                      <td className="px-2 py-2">{row.serial_number}</td>
+                      <td className="px-2 py-2 whitespace-nowrap">{row.project_name}</td>
+                      <td className="px-2 py-2 whitespace-nowrap">{row.job_name}</td>
+                      <td className="px-2 py-2 max-w-xs">{row.work_item}</td>
+                      {zohoDates.map((date) => (
+                        <td key={date} className="px-2 py-2 font-mono tabular-nums">
+                          {row.time_entries[date] ?? "00:00"}
+                        </td>
+                      ))}
+                      <td className="px-2 py-2 font-mono tabular-nums">{row.total}</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-slate-50 font-medium">
+                    <td className="px-2 py-2" colSpan={4}>
+                      Total
+                    </td>
+                    {zohoDates.map((date) => (
+                      <td key={date} className="px-2 py-2 font-mono tabular-nums">
+                        {zohoDraft.daily_totals[date]}
+                      </td>
+                    ))}
+                    <td className="px-2 py-2 font-mono tabular-nums">{zohoDraft.week.total_hours}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }

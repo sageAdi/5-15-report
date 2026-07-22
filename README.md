@@ -46,6 +46,14 @@ Or paste [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_
 npm run dev
 ```
 
+7. (Optional) Zoho Weekly Log fill via Playwright — one-time browser install:
+
+```bash
+npx playwright install chromium
+```
+
+On Weekly Review, generate a Zoho draft, then **Fill in Zoho browser**. The app opens headed Chromium (login profile under `.local/`), fills the grid, and never clicks Save. Local `npm run dev` only — not on Vercel.
+
 ## Auth (current)
 
 Sign in uses a **Supabase email magic link**. Microsoft Entra ID login is deferred until admin approval is available.
