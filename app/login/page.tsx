@@ -41,8 +41,12 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="card w-full max-w-md">
-        <h1 className="text-center text-2xl font-semibold">5-15 Report</h1>
-        <p className="mt-2 text-center text-sm text-slate-600">
+        <div className="flex flex-col items-center mb-6">
+          <img src="/logo.svg" alt="LogBridge Logo" className="h-16 w-16 mb-3 rounded-xl shadow-sm" />
+          <h1 className="text-2xl font-bold text-slate-900">LogBridge</h1>
+          <p className="mt-1 text-sm text-slate-500">5-15 Status &amp; Timesheet Bridge</p>
+        </div>
+        <p className="text-center text-sm text-slate-600">
           Sign in with a magic link sent to your email.
         </p>
 

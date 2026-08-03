@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PageHeader } from "@/components/page-header";
 
 export default function ZohoFillInstallPage() {
   const [bookmarklet, setBookmarklet] = useState("");
@@ -30,15 +31,14 @@ export default function ZohoFillInstallPage() {
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-6">
-      <div>
+      <div className="space-y-4 mb-6">
         <Link href="/weekly-review" className="text-sm text-brand-700 underline">
           ← Back to Weekly Review
         </Link>
-        <h1 className="mt-3 text-2xl font-semibold">Install Zoho fill bookmark</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Your userscript is not injecting into Zoho (<code>five15-zoho-banner</code> was null).
-          Use a bookmark instead — it only runs when you click it on the Weekly Log page.
-        </p>
+        <PageHeader
+          title="Install Zoho fill bookmark"
+          description="Use a bookmark instead — it only runs when you click it on the Weekly Log page."
+        />
       </div>
 
       <section className="card space-y-4">

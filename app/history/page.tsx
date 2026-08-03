@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { WeeklyReport } from "@/types";
+import { PageHeader } from "@/components/page-header";
 
 export default function HistoryPage() {
   const [reports, setReports] = useState<WeeklyReport[]>([]);
@@ -19,10 +20,10 @@ export default function HistoryPage() {
 
   return (
     <div className="space-y-6">
-      <section className="card">
-        <h1 className="text-2xl font-semibold">Report History</h1>
-        <p className="mt-1 text-sm text-slate-600">Past weekly reports and approval status.</p>
-      </section>
+      <PageHeader
+        title="Report History"
+        description="Past weekly reports and approval status."
+      />
 
       <section className="card">
         {loading ? (

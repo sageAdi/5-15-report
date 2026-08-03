@@ -4,12 +4,20 @@ import { isErrorResponse, requireSessionUser } from "@/lib/api-auth";
 import { loadReportSourceEntries } from "@/lib/report-sources";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
-export async function POST() {
+export async function POST(request: Request) {
   const auth = await requireSessionUser();
   if (isErrorResponse(auth)) return auth;
 
+  let targetDate: string | null = null;
+  try {
+    const body = await request.json();
+    targetDate = body.date ?? null;
+  } catch {
+    // Fall back to default behavior
+  }
+
   const supabase = getSupabaseAdmin();
-  const source = await loadReportSourceEntries(supabase, auth.user.id, auth.user.timezone);
+  const source = await loadReportSourceEntries(supabase, auth.user.id, auth.user.timezone, targetDate);
   const week = source.week;
   const entries = source.entries;
 

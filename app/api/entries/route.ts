@@ -3,17 +3,28 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 import { isErrorResponse, requireSessionUser } from "@/lib/api-auth";
 import type { DailyEntryInput } from "@/types";
 
-export async function GET() {
+export async function GET(request: Request) {
   const auth = await requireSessionUser();
   if (isErrorResponse(auth)) return auth;
 
+  const { searchParams } = new URL(request.url);
+  const weekStart = searchParams.get("weekStart");
+  const weekEnd = searchParams.get("weekEnd");
+
   const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase
+  let query = supabase
     .from("daily_entries")
     .select("*")
     .eq("user_id", auth.user.id)
-    .order("entry_date", { ascending: false })
-    .limit(30);
+    .order("entry_date", { ascending: false });
+
+  if (weekStart && weekEnd) {
+    query = query.gte("entry_date", weekStart).lte("entry_date", weekEnd);
+  } else {
+    query = query.limit(30);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

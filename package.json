@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test:ai-report": "playwright test tests/ai-report.spec.ts",
     "db:migrate": "node scripts/apply-schema.mjs",
     "zoho:fill": "node scripts/zoho-fill.mjs"
   },

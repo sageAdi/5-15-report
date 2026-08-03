@@ -40,8 +40,20 @@ async function loadEntriesInWeek(
 export async function loadReportSourceEntries(
   supabase: SupabaseClient,
   userId: string,
-  timezone: string
+  timezone: string,
+  targetDate?: string | null
 ): Promise<ReportSourceResult> {
+  if (targetDate) {
+    const targetWeek = getWorkWeekContaining(targetDate);
+    const loaded = await loadEntriesInWeek(supabase, userId, targetWeek);
+    return {
+      week: targetWeek,
+      entries: loaded.entries,
+      error: loaded.error,
+      resolution: "current_week",
+    };
+  }
+
   const previousWeek = getPreviousWorkWeek(timezone);
   const previous = await loadEntriesInWeek(supabase, userId, previousWeek);
   if (previous.error) {

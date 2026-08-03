@@ -21,3 +21,14 @@
 | 5–6 | FR-3, FR-5, FR-6, FR-7 |
 | 7 | FR-4 |
 | 8 | FR-5 |
+
+## Scoped Enhancement — Grounded 5-15 Report Quality (Approved 2026-08-03)
+
+- [x] 11. Update `lib/ai-report.ts` prompt and section order for a grounded, balanced 4–6 achievement summary.
+- [x] 12. Validate model section payloads before templating and preserve the source-title fallback for malformed responses.
+- [x] 13. Add focused report-generation unit tests and a runnable test script.
+- [x] 14. Run report-generation tests, typecheck, and production build; record results in the code summary.
+
+| Step | Requirements |
+|---|---|
+| 11–14 | FR-4, NFR-1, Security Baseline |

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { User, UserRole } from "@/types";
+import { PageHeader } from "@/components/page-header";
 
 export default function SettingsPage() {
   const [form, setForm] = useState({
@@ -66,12 +67,10 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="card">
-        <h1 className="text-2xl font-semibold">Settings</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Manager details and timezone are used for report generation and Outlook drafts.
-        </p>
-      </section>
+      <PageHeader
+        title="Settings"
+        description="Manager details and timezone are used for report generation and Outlook drafts."
+      />
 
       <form onSubmit={handleSubmit} className="card space-y-4" data-testid="settings-form">
         <div>
