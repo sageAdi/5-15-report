@@ -381,7 +381,7 @@ export default function WeeklyReviewPage() {
               )}
             </div>
 
-            <span className="text-xs font-medium text-slate-400">
+            <span className="hidden sm:inline text-xs font-medium text-slate-400">
               ({data.weekStart} to {data.weekEnd})
             </span>
           </div>
@@ -600,7 +600,7 @@ export default function WeeklyReviewPage() {
 
       {activeTab === "zoho" && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div className="flex flex-col gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1">
               <h2 className="text-lg font-bold text-slate-900">Zoho timesheet draft</h2>
               <p className="text-sm text-slate-500 max-w-xl">
@@ -608,11 +608,11 @@ export default function WeeklyReviewPage() {
               </p>
             </div>
             
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 data-testid="generate-zoho-timesheet"
-                className="rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={generateZohoTimesheet}
                 disabled={zohoLoading || !data?.sourceEntries.length}
               >
@@ -621,7 +621,7 @@ export default function WeeklyReviewPage() {
               <button
                 type="button"
                 data-testid="fill-zoho-browser"
-                className="rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={fillZohoInBrowser}
                 disabled={!zohoDraft || zohoFillLoading}
               >
@@ -630,7 +630,7 @@ export default function WeeklyReviewPage() {
               <button
                 type="button"
                 data-testid="copy-zoho-timesheet"
-                className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50"
+                className="w-full sm:w-auto rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50"
                 onClick={copyZohoTimesheet}
                 disabled={!zohoDraft}
               >
@@ -639,7 +639,7 @@ export default function WeeklyReviewPage() {
               <button
                 type="button"
                 data-testid="copy-zoho-bookmarklet"
-                className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-sm font-semibold shadow-sm transition"
+                className="w-full sm:w-auto rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-sm font-semibold shadow-sm transition"
                 onClick={copyZohoBookmarklet}
               >
                 Copy fill bookmarklet

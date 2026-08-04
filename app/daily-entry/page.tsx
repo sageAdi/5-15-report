@@ -109,7 +109,7 @@ export default function DailyEntryPage() {
 
       <form onSubmit={handleSubmit} className="card space-y-4" data-testid="daily-entry-form">
         <h2 className="text-lg font-medium">{editingId ? "Edit entry" : "New entry"}</h2>
-        <div className="grid gap-4 grid-cols-2">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="entry_date">Date</label>
             <input
@@ -222,7 +222,35 @@ export default function DailyEntryPage() {
 
           return (
             <div className="mt-4 space-y-4">
-              <div className="overflow-x-auto border border-slate-200 rounded-lg">
+              {/* Mobile card list */}
+              <div className="mt-4 space-y-3 md:hidden">
+                {filteredEntries.length === 0 ? (
+                  <p className="text-sm text-slate-500">No entries found for this week.</p>
+                ) : (
+                  filteredEntries.map((entry) => (
+                    <div key={entry.id} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-sm font-medium text-slate-900">{entry.entry_date}</span>
+                        {entry.status === "finalized" ? (
+                          <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700 border border-green-200">Finalized</span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 border border-amber-200">Draft</span>
+                        )}
+                      </div>
+                      <p className="text-sm font-semibold text-slate-900 mb-1">{entry.short_title}</p>
+                      <p className="text-xs text-slate-500 line-clamp-2 mb-3">{entry.work_done}</p>
+                      <div className="flex gap-2">
+                        <button type="button" className="btn-secondary py-1 px-3 text-xs" onClick={() => startEdit(entry)}>Edit</button>
+                        {entry.status === "draft" && (
+                          <button type="button" data-testid={`finalize-${entry.id}`} className="btn-primary py-1 px-3 text-xs" onClick={() => finalizeEntry(entry.id)}>Finalize</button>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+              {/* Desktop table */}
+              <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-lg">
                 <table className="min-w-full divide-y divide-slate-200">
                   <thead className="bg-slate-50">
                     <tr>
@@ -302,7 +330,7 @@ export default function DailyEntryPage() {
               </div>
             </div>
           );
-        })()}
+        })()} 
       </section>
     </div>
   );
