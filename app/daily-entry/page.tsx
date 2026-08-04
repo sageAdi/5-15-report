@@ -184,15 +184,15 @@ export default function DailyEntryPage() {
               {copied ? "✓ Copied!" : "Copy JSON"}
             </button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-col sm:flex-row w-full">
             <button
               type="button"
               onClick={() => setSelectedMonday((m) => subDays(m, 7))}
-              className="btn-secondary py-1.5 px-3 text-xs"
+              className="btn-secondary py-1.5 px-3 text-xs w-full"
             >
               Previous Week
             </button>
-            <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-2 rounded-lg min-w-[200px] text-center">
+            <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-2 rounded-lg min-w-[200px] text-center w-full">
               {(() => {
                 const mondayFormatted = format(selectedMonday, "MMM d, yyyy");
                 const fridayFormatted = format(addDays(selectedMonday, 4), "MMM d, yyyy");
@@ -202,7 +202,7 @@ export default function DailyEntryPage() {
             <button
               type="button"
               onClick={() => setSelectedMonday((m) => addDays(m, 7))}
-              className="btn-secondary py-1.5 px-3 text-xs"
+              className="btn-secondary py-1.5 px-3 text-xs w-full"
             >
               Next Week
             </button>
