@@ -158,6 +158,7 @@ export async function GET(request: Request) {
           (event.payload.action === "closed" && event.payload.pull_request?.merged === true))
       ) {
         const pr = event.payload.pull_request;
+        if (!pr) continue;
         const [owner, repo] = repoName.split("/");
 
         // Fetch all commits on this PR (up to 100; PRs with >100 commits are rare)
