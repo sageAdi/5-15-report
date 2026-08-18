@@ -26,6 +26,8 @@ export async function PATCH(request: Request) {
       manager_name: body.manager_name,
       manager_email: body.manager_email,
       cc_list: body.cc_list,
+      github_username: body.github_username ?? null,
+      github_pat: body.github_pat ?? null,
     })
     .eq("id", auth.user.id)
     .select("*")

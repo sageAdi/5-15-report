@@ -52,3 +52,50 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   return NextResponse.json({ entry: data });
 }
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  const auth = await requireSessionUser();
+  if (isErrorResponse(auth)) return auth;
+
+  const { id } = await context.params;
+  const supabase = getSupabaseAdmin();
+
+  // Verify ownership before deleting
+  const { data: existing, error: fetchError } = await supabase
+    .from("daily_entries")
+    .select("id")
+    .eq("id", id)
+    .eq("user_id", auth.user.id)
+    .maybeSingle();
+
+  if (fetchError) {
+    return NextResponse.json({ error: fetchError.message }, { status: 500 });
+  }
+  if (!existing) {
+    return NextResponse.json({ error: "Entry not found" }, { status: 404 });
+  }
+
+  // Remove weekly_report_sources rows referencing this entry first.
+  // The FK is ON DELETE SET NULL, but the check constraint requires at least
+  // one of daily_entry_id / source_weekly_report_id to be non-null, so we
+  // must clean up the join rows before deleting the entry itself.
+  const { error: sourcesError } = await supabase
+    .from("weekly_report_sources")
+    .delete()
+    .eq("daily_entry_id", id);
+
+  if (sourcesError) {
+    return NextResponse.json({ error: sourcesError.message }, { status: 500 });
+  }
+
+  const { error } = await supabase
+    .from("daily_entries")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  return new NextResponse(null, { status: 204 });
+}

@@ -13,6 +13,8 @@ export interface User {
   manager_name: string | null;
   manager_email: string | null;
   cc_list: string[];
+  github_username: string | null;
+  github_pat: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -74,4 +76,14 @@ export interface UserSettingsInput {
   manager_name?: string | null;
   manager_email?: string | null;
   cc_list?: string[];
+  github_username?: string | null;
+  github_pat?: string | null;
+}
+
+export interface GitHubCommit {
+  sha: string;
+  repo: string;
+  message: string;
+  date: string;
+  url: string;
 }

@@ -12,9 +12,12 @@ export default function SettingsPage() {
     manager_name: "",
     manager_email: "",
     cc_list: "",
+    github_username: "",
+    github_pat: "",
   });
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
+  const [showPat, setShowPat] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -29,6 +32,8 @@ export default function SettingsPage() {
           manager_name: user.manager_name ?? "",
           manager_email: user.manager_email ?? "",
           cc_list: (user.cc_list ?? []).join(", "),
+          github_username: user.github_username ?? "",
+          github_pat: user.github_pat ?? "",
         });
       }
       setLoading(false);
@@ -49,6 +54,8 @@ export default function SettingsPage() {
           .split(",")
           .map((email) => email.trim())
           .filter(Boolean),
+        github_username: form.github_username.trim() || null,
+        github_pat: form.github_pat.trim() || null,
       }),
     });
 
@@ -138,6 +145,60 @@ export default function SettingsPage() {
             placeholder="colleague@company.com, team@company.com"
           />
         </div>
+
+        {/* GitHub credentials */}
+        <div className="border-t border-slate-100 pt-4 space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-700 mb-1">GitHub integration</h3>
+            <p className="text-xs text-slate-500">
+              Used to fetch your commit messages on the Daily Entry page.{" "}
+              <a
+                href="https://github.com/settings/tokens/new?description=5-15+report&scopes=repo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-brand-600 underline hover:text-brand-800"
+              >
+                Create a Personal Access Token
+              </a>{" "}
+              with <code className="bg-slate-100 px-1 rounded text-xs">repo</code> scope (classic token works fine).
+            </p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="github_username">GitHub username</label>
+              <input
+                id="github_username"
+                className="input"
+                value={form.github_username}
+                onChange={(e) => setForm({ ...form, github_username: e.target.value })}
+                placeholder="your-github-handle"
+                autoComplete="off"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="github_pat">Personal Access Token</label>
+              <div className="relative">
+                <input
+                  id="github_pat"
+                  type={showPat ? "text" : "password"}
+                  className="input pr-20"
+                  value={form.github_pat}
+                  onChange={(e) => setForm({ ...form, github_pat: e.target.value })}
+                  placeholder="ghp_••••••••••••••••••"
+                  autoComplete="off"
+                />
+                <button
+                  type="button"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-slate-700 px-1"
+                  onClick={() => setShowPat((v) => !v)}
+                >
+                  {showPat ? "Hide" : "Show"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <button type="submit" data-testid="save-settings" className="btn-primary">
           Save settings
         </button>
