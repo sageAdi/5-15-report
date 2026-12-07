@@ -16,6 +16,8 @@ const user: User = {
   manager_name: "Pradeep Kumar",
   manager_email: "pradeep@example.com",
   cc_list: [],
+  github_username: null,
+  github_pat: null,
   created_at: "2026-07-01T00:00:00Z",
   updated_at: "2026-07-01T00:00:00Z",
 };
