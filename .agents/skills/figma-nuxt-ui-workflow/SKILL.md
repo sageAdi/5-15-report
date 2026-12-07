@@ -11,8 +11,6 @@ Turn Figma context into maintainable Nuxt/Vue UI code. Inspect enough of the des
 
 - Use this skill for Nuxt/Vue UI work from Figma files, frame/node links, screenshots, selected design nodes, or design-system references.
 - Use it as the front door when the exact screen is unclear, and as the implementation workflow once the frame and target Nuxt package/file are known.
-- For Jira-ticket-aware implementation requests, enforce `.agents/skills/aidlc-jira-ticket-workflow/SKILL.md` first; use this skill for the Figma/UI portion only after Jira intake and planning gates allow implementation.
-- If the user message starts with `Using AI-DLC,` or an active AI-DLC state exists, follow the AI-DLC control plane before implementation.
 
 ## Required Inputs
 - Prefer a Figma selection URL with `node-id` and a target package, route, page, component, or Vue file.
