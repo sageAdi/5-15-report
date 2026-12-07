@@ -16,23 +16,23 @@ export default async function HomePage() {
 
   const supabase = getSupabaseAdmin();
 
-  // Fetch count of entries in the current work week
-  const { count: entryCount } = await supabase
-    .from("daily_entries")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .gte("entry_date", currentWeek.weekStartStr)
-    .lte("entry_date", currentWeek.weekEndStr);
-
-  // Fetch report status for the current week
-  const { data: report } = await supabase
-    .from("weekly_reports")
-    .select("status")
-    .eq("user_id", user.id)
-    .eq("week_start", currentWeek.weekStartStr)
-    .eq("week_end", currentWeek.weekEndStr)
-    .eq("mode", user.role === "manager" ? "manager" : "developer")
-    .maybeSingle();
+  // Entry count and report status for the current week are independent; fetch in parallel.
+  const [{ count: entryCount }, { data: report }] = await Promise.all([
+    supabase
+      .from("daily_entries")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("entry_date", currentWeek.weekStartStr)
+      .lte("entry_date", currentWeek.weekEndStr),
+    supabase
+      .from("weekly_reports")
+      .select("status")
+      .eq("user_id", user.id)
+      .eq("week_start", currentWeek.weekStartStr)
+      .eq("week_end", currentWeek.weekEndStr)
+      .eq("mode", user.role === "manager" ? "manager" : "developer")
+      .maybeSingle(),
+  ]);
 
   return (
     <div className="space-y-6">
