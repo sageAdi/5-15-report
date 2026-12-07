@@ -82,7 +82,3 @@ Outlook Graph draft creation is gated by `OUTLOOK_ENABLED`:
 - Manager review UI
 - Full RLS policies for manager access to approved team reports
 - Re-enable Microsoft OAuth + Outlook Graph drafts
-
-## AI-DLC Artifacts
-
-Workflow artifacts live under `aidlc-docs/` per AI-DLC minimal flow.
