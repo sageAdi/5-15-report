@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ZohoTimesheetDraft } from "@/lib/zoho-timesheet";
 import type { DailyEntry, WeeklyReport } from "@/types";
 import { PageHeader } from "@/components/page-header";
+import { SvgIcon } from "@/components/svg-icon";
 
 interface ReviewPayload {
   report: WeeklyReport | null;
@@ -268,9 +269,7 @@ export default function WeeklyReviewPage() {
                 onClick={() => setShowCalendar(!showCalendar)}
                 className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-3 py-1.5 text-xs font-semibold shadow-sm focus:border-brand-600 focus:outline-none flex items-center gap-2"
               >
-                <svg className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
+                <SvgIcon src="/icons/calendar.svg" className="h-4 w-4 text-slate-500" />
                 <span>
                   Week of {data.weekStart}
                 </span>
@@ -392,9 +391,7 @@ export default function WeeklyReviewPage() {
       <div className="space-y-3">
         {data?.report?.confidence_flag && (
           <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800 flex items-start gap-2 shadow-sm">
-            <svg className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
+            <SvgIcon src="/icons/warning.svg" className="h-5 w-5 text-amber-600 mt-0.5" />
             <div>
               <span className="font-semibold">Low confidence:</span> source material may be sparse. Review carefully before approval.
             </div>
@@ -525,9 +522,7 @@ export default function WeeklyReviewPage() {
 
             {!data?.sourceEntries?.length ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <svg className="h-10 w-10 text-slate-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+                <SvgIcon src="/icons/document.svg" className="h-10 w-10 text-slate-300 mb-3" />
                 <p className="text-sm text-slate-400 italic">No daily entries for this week yet.</p>
               </div>
             ) : (
