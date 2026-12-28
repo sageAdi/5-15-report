@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { WeekPicker } from "@/components/week-picker";
 import { DayPicker } from "@/components/day-picker";
 import { useTabParam } from "@/lib/use-tab-param";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DailyTab } from "./daily-tab";
 import { WeeklyTab } from "./weekly-tab";
 
@@ -70,33 +71,21 @@ function LogWork() {
         )}
       </PageHeader>
 
-      <div className="border-b border-slate-200">
-        <nav className="-mb-px flex space-x-8" aria-label="Tabs" role="tablist">
+      <Tabs value={activeTab} onValueChange={(value) => changeTab(value as Tab)}>
+        <TabsList>
           {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              data-testid={`tab-${tab.id}`}
-              onClick={() => changeTab(tab.id)}
-              className={`border-b-2 py-4 px-1 text-sm font-medium transition duration-150 ${
-                activeTab === tab.id
-                  ? "border-brand-600 text-brand-600"
-                  : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
-              }`}
-            >
+            <TabsTrigger key={tab.id} value={tab.id} data-testid={`tab-${tab.id}`}>
               {tab.label}
-            </button>
+            </TabsTrigger>
           ))}
-        </nav>
-      </div>
-
-      {activeTab === "daily" ? (
-        <DailyTab date={day} onUnsavedChange={setHasUnsaved} />
-      ) : (
-        <WeeklyTab monday={weekMonday} onUnsavedChange={setHasUnsaved} />
-      )}
+        </TabsList>
+        <TabsContent value="daily" className="mt-6">
+          <DailyTab date={day} onUnsavedChange={setHasUnsaved} />
+        </TabsContent>
+        <TabsContent value="weekly" className="mt-6">
+          <WeeklyTab monday={weekMonday} onUnsavedChange={setHasUnsaved} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

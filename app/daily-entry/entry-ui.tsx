@@ -3,6 +3,10 @@
  * an EntryCard holding one or more EntryRows (date badge | title | what was done).
  */
 import { format, isToday } from "date-fns";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 export type FormMessage = { kind: "ok" | "error"; text: string } | null;
 
@@ -24,29 +28,29 @@ export function EntryCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+    <Card className="overflow-hidden shadow-sm">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-          {subtitle && <div className="mt-0.5 text-xs text-slate-500">{subtitle}</div>}
+          <h2 className="text-base font-semibold text-foreground">{title}</h2>
+          {subtitle && <div className="mt-0.5 text-xs text-muted-foreground">{subtitle}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </header>
 
       <div>{children}</div>
 
-      <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3">
+      <footer className="flex flex-wrap items-center justify-end gap-2 border-t bg-muted/50 px-5 py-3">
         {message && (
           <p
             role="status"
-            className={`mr-auto text-sm ${message.kind === "error" ? "text-red-600" : "text-emerald-700"}`}
+            className={cn("mr-auto text-sm", message.kind === "error" ? "text-destructive" : "text-emerald-700")}
           >
             {message.text}
           </p>
         )}
         {footerActions}
       </footer>
-    </section>
+    </Card>
   );
 }
 
@@ -54,7 +58,7 @@ export function EntryCard({
 export function EntryColumnLabels() {
   return (
     <div
-      className={`hidden ${gridCols} border-b border-slate-100 px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400`}
+      className={`hidden ${gridCols} border-b px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground`}
     >
       <span>Date</span>
       <span>Short title</span>
@@ -117,19 +121,19 @@ export function EntryRow({
         {showDate && <DateBadge date={date} />}
         {dateExtra}
       </div>
-      <input
+      <Input
         aria-label={`Short title for ${date}`}
         data-testid={testIds?.title}
-        className="input mb-3 self-start md:mb-0"
+        className="mb-3 self-start bg-background md:mb-0"
         placeholder="Short title"
         value={title}
         onChange={(e) => onTitleChange(e.target.value)}
         autoFocus={autoFocus}
       />
-      <textarea
+      <Textarea
         aria-label={`What was done on ${date}`}
         data-testid={testIds?.details}
-        className="input min-h-20 resize-y"
+        className="min-h-20 resize-y bg-background"
         placeholder="What was done"
         value={details}
         onChange={(e) => onDetailsChange(e.target.value)}
@@ -138,7 +142,5 @@ export function EntryRow({
   );
 }
 
-export const pillButton =
-  "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50";
-export const pillIdle = "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900";
-export const pillActive = "border-brand-600 bg-brand-50 text-brand-700";
+/** Extra classes for an outline Button that is the selected pill (e.g. the active entry in the day switcher). */
+export const pillActive = "border-primary bg-brand-50 text-brand-700 hover:bg-brand-50 hover:text-brand-700";

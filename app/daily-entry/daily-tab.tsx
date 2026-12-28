@@ -4,15 +4,9 @@ import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import type { DailyEntry } from "@/types";
 import { SvgIcon } from "@/components/svg-icon";
-import {
-  EntryCard,
-  EntryColumnLabels,
-  EntryRow,
-  pillActive,
-  pillButton,
-  pillIdle,
-  type FormMessage,
-} from "./entry-ui";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { EntryCard, EntryColumnLabels, EntryRow, pillActive, type FormMessage } from "./entry-ui";
 
 const NEW = "new";
 
@@ -135,23 +129,29 @@ export function DailyTab({ date, onUnsavedChange }: DailyTabProps) {
             <>
               {showSwitcher &&
                 entries.map((entry) => (
-                  <button
+                  <Button
                     key={entry.id}
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => switchTo(entry.id)}
-                    className={`${pillButton} max-w-[12rem] ${entry.id === selectedId ? pillActive : pillIdle}`}
+                    className={cn("max-w-[12rem]", entry.id === selectedId && pillActive)}
                     title={entry.short_title}
                   >
                     <span className="truncate">{entry.short_title || "Untitled"}</span>
-                  </button>
+                  </Button>
                 ))}
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => switchTo(NEW)}
-                className={`${pillButton} ${selectedId === NEW ? pillActive : pillIdle}`}
+                aria-label="New entry"
+                title="New entry"
+                className={cn(selectedId === NEW && pillActive)}
               >
-                + New
-              </button>
+                <SvgIcon src="/icons/plus.svg" className="h-4 w-4" />
+              </Button>
             </>
           )
         }
@@ -159,26 +159,28 @@ export function DailyTab({ date, onUnsavedChange }: DailyTabProps) {
         footerActions={
           <>
             {selected && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={remove}
                 disabled={busy}
                 aria-label="Delete entry"
                 title="Delete entry"
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                className="text-muted-foreground hover:bg-red-50 hover:text-red-600"
               >
                 <SvgIcon src="/icons/trash.svg" className="h-5 w-5" />
-              </button>
+              </Button>
             )}
-            <button type="submit" data-testid="save-entry" className="btn-primary" disabled={busy || !canSave}>
+            <Button type="submit" data-testid="save-entry" disabled={busy || !canSave}>
               {busy ? "Saving…" : selected ? "Save changes" : "Save entry"}
-            </button>
+            </Button>
           </>
         }
       >
         <EntryColumnLabels />
         {loading ? (
-          <p className="px-5 py-10 text-center text-sm text-slate-500">Loading…</p>
+          <p className="px-5 py-10 text-center text-sm text-muted-foreground">Loading…</p>
         ) : (
           <EntryRow
             date={date}

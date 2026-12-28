@@ -183,6 +183,17 @@ LogBridge is a professional utility that developers and managers use daily or we
 - **Clean and Focused**: Low cognitive load. Keep UI noise to a minimum so that the focus remains on writing notes and reviewing weekly drafts.
 - **Accessible**: Strong contrast ratios conforming to WCAG 2.1 AA standards. High readability for text sections.
 - **Responsive**: Sidebar collapses into a mobile bottom bar or hamburger menu for mobile viewports.
+- **Icons over text where feasible**: Use an icon instead of a text label wherever the action is universally understood (delete, edit, copy, close, add, settings, calendar navigation). Render icons with `components/svg-icon.tsx` from SVGs in `public/icons/`. Every icon-only button needs an `aria-label` and a `title` tooltip. Keep text labels on primary actions (Save, Generate, Approve) and on anything an icon would make ambiguous.
+
+---
+
+## 🧩 Component Library (shadcn/ui)
+
+UI primitives come from [shadcn/ui](https://ui.shadcn.com) (Tailwind v3 build, `new-york` style), generated into `components/ui/`. Use them instead of hand-styled elements: `Button` (variants `default`, `outline`, `ghost`, `link`, `destructive`; size `icon` for icon-only buttons), `Card`, `Input`, `Textarea`, `Label`, `Select`, `Tabs`, `Table`, `Badge` (`success`, `warning`, `info`), `Alert` (`warning`, `info`, `success`), `Popover`, `Collapsible`, `Separator`.
+
+- Theme tokens live as CSS variables in `app/globals.css` and map to the colors above (`--primary` = brand blue-600, neutrals = Slate). Prefer token classes (`bg-primary`, `text-muted-foreground`, `border`) over raw palette classes.
+- Add new primitives with `pnpm dlx shadcn@2.3.0 add <name>` (2.3.0 is the last CLI that targets Tailwind v3).
+- Icons still render with `components/svg-icon.tsx`; `lucide-react` is only used inside shadcn primitives.
 
 ---
 
@@ -214,9 +225,9 @@ Every screen that works on one week uses `components/week-picker.tsx`: ‹ › b
 ### 1. Log Work Screen
 Allows users to log task entries one day at a time or a whole week at once. Two tabs:
 - **Header**: Left-aligned "Log Work" title.
-- **Daily Entry tab**: a Day Picker (`components/day-picker.tsx`, same look as the Week Picker) in the page header. Picking a date loads that day's entry straight into the form; there is no separate list. Days with several entries show switcher pills plus "+ New". Footer: a trash icon button (Delete, with tooltip and aria-label) and Save. Entries have no draft/finalized status. Use icon-only buttons for universally understood actions (delete); keep text on primary actions.
+- **Daily Entry tab**: a Day Picker (`components/day-picker.tsx`, same look as the Week Picker) in the page header. Picking a date loads that day's entry straight into the form; there is no separate list. Days with several entries show switcher pills plus a plus-icon "New entry" pill. Footer: a trash icon button (Delete, with tooltip and aria-label) and Save. Entries have no draft/finalized status. Use icon-only buttons for universally understood actions (delete); keep text on primary actions.
 - **Both tabs** are built from the same parts in `app/daily-entry/entry-ui.tsx` (EntryCard, EntryRow, DateBadge), so the daily form is one row of the weekly layout.
-- **Weekly Entry tab**: a Mon–Fri table for the week chosen with the shared Week Picker in the page header (shown only on this tab). One editable row per day (title + what was done), "+ Add row" for extra entries on a day, and a "Save week" button. When GitHub credentials are set in Settings, "Fill week from GitHub" writes one AI summary per day into the table for review before saving; otherwise a note links to Settings.
+- **Weekly Entry tab**: a Mon–Fri table for the week chosen with the shared Week Picker in the page header (shown only on this tab). One editable row per day (title + what was done), a plus icon button to add extra entries on a day, and a "Save week" button. When GitHub credentials are set in Settings, "Fill week from GitHub" writes one AI summary per day into the table for review before saving; otherwise a note links to Settings.
 - **Daily Entry Form**:
   - **Date** (using standard date input).
   - **Short Title** (using `components.input-field` text input).
@@ -232,10 +243,10 @@ Crucial Monday morning flow.
      - The AI-Generated Draft report inside a `components.card` text editor.
        - Formatted in the 4 fixed sections: Achievements, Challenges, Opportunities, and Plans.
        - Interactive edit mode allowing direct text correction.
-       - Action buttons below the editor: "Approve", "Save edits", "Copy report", and "Open in mail app".
+       - Action buttons below the editor: "Approve" and "Save edits" (text), then icon buttons for Copy report (copy icon) and Open in mail app (mail icon).
   2. **Zoho Timesheet**:
-     - **Header Actions**: "Generate Zoho draft", "Fill in Zoho browser", "Copy JSON", and "Copy fill bookmarklet".
-     - **Instructions List**: A ordered list detailing timesheet integration steps.
+     - **Header Actions**: "Generate Zoho draft" (text) and a copy-icon Copy JSON button.
+     - **Constant Rows Editor**: A collapsible panel for editing the rows added every week (job, work item, Mon–Fri minutes), with a plus-icon Add row, a trash-icon remove per row, "Save constant rows" and "Reset to defaults".
      - **Timesheet Summary & Grid**:
        - Summary text displaying the week range, total hours, and grouping method.
        - A responsive timesheet data table containing columns for `#`, `Project`, `Job`, `Work item`, date columns (`MM-DD`), and `Total`.
@@ -253,10 +264,3 @@ Profile configuration.
 - **Header**: Left-aligned "Account Settings" title.
 - **Form Cards**: Full Name, Work Email, Manager's Email, CC List (comma-separated emails), Timezone selector grouped in standard cards.
 - **Save Actions**: "Save Settings" button aligned to the bottom right.
-
-### 5. Zoho Bookmarklet Setup Screen (/zoho-fill)
-Instructions for installing the timesheet autofiller bookmarklet.
-- **Header**: Left-aligned "Install Zoho Fill Bookmark" title, with an "Back to Weekly Review" link above it.
-- **Instructions Card**: A card styled as `components.card` listing bookmarklet installation steps.
-- **Form Actions**: "Copy Bookmarklet" button (styled as `components.button-primary`).
-- **Code Block**: A read-only `components.input-field` textarea containing the javascript bookmarklet code.

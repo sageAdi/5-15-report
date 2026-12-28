@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { SvgIcon } from "@/components/svg-icon";
+import { Button } from "@/components/ui/button";
 
 const navItems = [
   {
@@ -159,15 +160,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </p>
                 <p className="truncate text-xs text-slate-500">{email}</p>
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                data-testid="sign-out"
+                aria-label="Sign out"
+                title="Sign out"
+                onClick={handleSignOut}
+                className="shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-600"
+              >
+                <SvgIcon src="/icons/logout.svg" className="h-5 w-5" />
+              </Button>
             </div>
-            <button
-              type="button"
-              data-testid="sign-out"
-              onClick={handleSignOut}
-              className="mt-4 w-full rounded-lg border border-slate-200 bg-white py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-red-600 hover:border-red-200"
-            >
-              Sign out
-            </button>
           </div>
         )}
       </aside>
@@ -188,14 +192,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="text-xs font-medium text-slate-500 max-w-[120px] truncate">
               {displayName ?? email}
             </span>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
               data-testid="mobile-sign-out"
+              aria-label="Sign out"
+              title="Sign out"
               onClick={handleSignOut}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="text-muted-foreground hover:bg-red-50 hover:text-red-600"
             >
-              Sign out
-            </button>
+              <SvgIcon src="/icons/logout.svg" className="h-5 w-5" />
+            </Button>
           </div>
         )}
       </header>

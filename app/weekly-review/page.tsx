@@ -6,7 +6,15 @@ import type { DailyEntry, WeeklyReport } from "@/types";
 import { PageHeader } from "@/components/page-header";
 import { WeekPicker } from "@/components/week-picker";
 import { SvgIcon } from "@/components/svg-icon";
+import { ZohoConstantRowsEditor } from "@/components/zoho-constant-rows-editor";
 import { useTabParam } from "@/lib/use-tab-param";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 
 const tabIds = ["report", "zoho"] as const;
 
@@ -40,7 +48,6 @@ function WeeklyReview() {
   const [zohoDraft, setZohoDraft] = useState<ZohoTimesheetDraft | null>(null);
   const [zohoUsedLlm, setZohoUsedLlm] = useState(false);
   const [zohoLoading, setZohoLoading] = useState(false);
-  const [zohoFillLoading, setZohoFillLoading] = useState(false);
   const [activeTab, setActiveTab] = useTabParam(tabIds, "report");
   const [selectedMonday, setSelectedMonday] = useState("");
 
@@ -180,47 +187,6 @@ function WeeklyReview() {
     }
   }
 
-  async function copyZohoBookmarklet() {
-    setMessage(null);
-    try {
-      const response = await fetch("/api/zoho-timesheet/bookmarklet");
-      const result = await response.json();
-      if (!response.ok) {
-        setMessage(result.error ?? "Could not build bookmarklet");
-        return;
-      }
-      await navigator.clipboard.writeText(result.bookmarklet);
-      setMessage(
-        "Bookmarklet copied. Create a bookmark, paste this as the URL, name it Fill Zoho Timesheet."
-      );
-    } catch {
-      setMessage("Could not copy bookmarklet");
-    }
-  }
-
-  async function fillZohoInBrowser() {
-    if (!zohoDraft) return;
-    setMessage(null);
-    setZohoFillLoading(true);
-    try {
-      const response = await fetch("/api/zoho-timesheet/fill", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ draft: zohoDraft }),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        setMessage(result.error ?? "Could not start Zoho browser fill");
-        return;
-      }
-      setMessage(result.message ?? "Chromium opened for Zoho fill");
-    } catch {
-      setMessage("Could not start Zoho browser fill");
-    } finally {
-      setZohoFillLoading(false);
-    }
-  }
-
   const zohoDates = useMemo(() => {
     if (zohoDraft) {
       return Object.keys(zohoDraft.daily_totals)
@@ -251,8 +217,14 @@ function WeeklyReview() {
   }, [zohoDraft, data]);
 
   if (loading) {
-    return <p className="text-sm text-slate-500">Loading weekly review...</p>;
+    return <p className="text-sm text-muted-foreground">Loading weekly review...</p>;
   }
+
+  const messageAlert = message && (
+    <Alert variant="info">
+      <AlertDescription className="font-medium">{message}</AlertDescription>
+    </Alert>
+  );
 
   return (
     <div className="space-y-8">
@@ -264,342 +236,290 @@ function WeeklyReview() {
           <WeekPicker value={data.weekStart} onChange={(monday) => loadReview(monday)} disabled={loading} />
         )}
       </PageHeader>
-      
-      {/* Messages / Warnings banner area */}
-      <div className="space-y-3">
-        {data?.report?.confidence_flag && (
-          <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800 flex items-start gap-2 shadow-sm">
-            <SvgIcon src="/icons/warning.svg" className="h-5 w-5 text-amber-600 mt-0.5" />
-            <div>
-              <span className="font-semibold">Low confidence:</span> source material may be sparse. Review carefully before approval.
-            </div>
-          </div>
-        )}
-      </div>
 
-      {/* Tabs */}
-      <div className="border-b border-slate-200">
-        <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-          <button
-            onClick={() => setActiveTab("report")}
-            className={`border-b-2 py-4 px-1 text-sm font-medium transition duration-150 ${
-              activeTab === "report"
-                ? "border-brand-600 text-brand-600"
-                : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
-            }`}
-          >
-            Weekly Report Draft
-          </button>
-          <button
-            onClick={() => setActiveTab("zoho")}
-            className={`border-b-2 py-4 px-1 text-sm font-medium transition duration-150 ${
-              activeTab === "zoho"
-                ? "border-brand-600 text-brand-600"
-                : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
-            }`}
-          >
-            Zoho Timesheet Draft
-          </button>
-        </nav>
-      </div>
+      {data?.report?.confidence_flag && (
+        <Alert variant="warning" className="flex items-start gap-2">
+          <SvgIcon src="/icons/warning.svg" className="mt-0.5 h-5 w-5 text-amber-600" />
+          <AlertDescription>
+            <span className="font-semibold">Low confidence:</span> source material may be sparse. Review carefully
+            before approval.
+          </AlertDescription>
+        </Alert>
+      )}
 
-      {/* Tab Contents */}
-      {activeTab === "report" && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          {/* Left column: Report editor */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-              <h2 className="text-lg font-bold text-slate-900">Weekly Report Draft</h2>
-              <button
-                type="button"
-                data-testid="generate-report"
-                className="rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 text-xs font-semibold shadow-sm transition disabled:opacity-50"
-                onClick={generateReport}
-              >
-                {data?.report ? "Regenerate report" : "Generate report"}
-              </button>
-            </div>
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as (typeof tabIds)[number])}>
+        <TabsList>
+          <TabsTrigger value="report">Weekly Report Draft</TabsTrigger>
+          <TabsTrigger value="zoho">Zoho Timesheet Draft</TabsTrigger>
+        </TabsList>
 
-            <div className="rounded-lg bg-slate-50 p-4 border border-slate-200 shadow-inner">
-              <div className="text-[10px] font-bold text-slate-400 tracking-wider mb-2">
-                REVIEW CONTENT (5-15 FORMAT)
-              </div>
-              <textarea
-                data-testid="report-body"
-                className="w-full bg-transparent border-0 resize-none font-mono text-sm text-slate-800 focus:outline-none focus:ring-0 min-h-[340px]"
-                value={editedBody}
-                onChange={(e) => setEditedBody(e.target.value)}
-                placeholder="Generate a report to begin editing..."
-              />
-            </div>
+        <TabsContent value="report" className="mt-6">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            {/* Left column: Report editor */}
+            <Card className="shadow-sm">
+              <CardHeader className="flex-row items-center justify-between space-y-0 border-b pb-4">
+                <CardTitle className="text-lg">Weekly Report Draft</CardTitle>
+                <Button type="button" size="sm" data-testid="generate-report" onClick={generateReport}>
+                  {data?.report ? "Regenerate report" : "Generate report"}
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-5 pt-6">
+                <div className="rounded-lg border bg-muted/50 p-4 shadow-inner">
+                  <div className="mb-2 text-[10px] font-bold tracking-wider text-muted-foreground">
+                    REVIEW CONTENT (5-15 FORMAT)
+                  </div>
+                  <Textarea
+                    data-testid="report-body"
+                    className="min-h-[340px] resize-none border-0 bg-transparent p-0 font-mono text-sm shadow-none focus-visible:ring-0"
+                    value={editedBody}
+                    onChange={(e) => setEditedBody(e.target.value)}
+                    placeholder="Generate a report to begin editing..."
+                  />
+                </div>
 
-            <div className="flex flex-wrap items-center gap-3 mt-5">
-              <button
-                type="button"
-                data-testid="approve-report"
-                className="rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={approveReport}
-                disabled={!editedBody.trim()}
-              >
-                Approve
-              </button>
-              <button
-                type="button"
-                data-testid="save-report"
-                className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={saveEdits}
-                disabled={!data?.report}
-              >
-                Save edits
-              </button>
-              <button
-                type="button"
-                data-testid="copy-report"
-                className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50"
-                onClick={copyReport}
-                disabled={!editedBody.trim()}
-              >
-                Copy report
-              </button>
-              {mailtoHref ? (
-                <a
-                  href={mailtoHref}
-                  data-testid="open-mail-app"
-                  className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-sm font-semibold shadow-sm transition inline-flex items-center"
-                >
-                  Open in mail app
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  className="rounded-lg border border-slate-300 bg-white text-slate-400 px-4 py-2 text-sm font-semibold transition cursor-not-allowed"
-                  disabled
-                >
-                  Open in mail app
-                </button>
-              )}
-            </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    data-testid="approve-report"
+                    onClick={approveReport}
+                    disabled={!editedBody.trim()}
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    data-testid="save-report"
+                    onClick={saveEdits}
+                    disabled={!data?.report}
+                  >
+                    Save edits
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    data-testid="copy-report"
+                    aria-label="Copy report"
+                    title="Copy report"
+                    onClick={copyReport}
+                    disabled={!editedBody.trim()}
+                  >
+                    <SvgIcon src="/icons/copy.svg" className="h-5 w-5" />
+                  </Button>
+                  {mailtoHref ? (
+                    <Button asChild variant="outline" size="icon">
+                      <a
+                        href={mailtoHref}
+                        data-testid="open-mail-app"
+                        aria-label="Open in mail app"
+                        title="Open in mail app"
+                      >
+                        <SvgIcon src="/icons/mail.svg" className="h-5 w-5" />
+                      </a>
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label="Open in mail app (generate a report first)"
+                      title="Generate a report to open it in your mail app"
+                      disabled
+                    >
+                      <SvgIcon src="/icons/mail.svg" className="h-5 w-5" />
+                    </Button>
+                  )}
+                </div>
 
-            {message && (
-              <p className="mt-4 rounded-lg bg-brand-50 border border-brand-100 p-3 text-sm font-medium text-brand-700">
-                {message}
-              </p>
-            )}
-          </div>
+                {messageAlert}
+              </CardContent>
+            </Card>
 
-          {/* Right column: Source entries */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
-              <h2 className="text-lg font-bold text-slate-900">Source Entries</h2>
-              {data?.sourceEntries?.length ? (
-                <span className="ml-auto text-xs font-semibold text-slate-400 bg-slate-100 rounded-full px-2 py-0.5">
-                  {data.sourceEntries.length} {data.sourceEntries.length === 1 ? "entry" : "entries"}
-                </span>
-              ) : null}
-            </div>
+            {/* Right column: Source entries */}
+            <Card className="shadow-sm">
+              <CardHeader className="flex-row items-center gap-2 space-y-0 border-b pb-4">
+                <CardTitle className="text-lg">Source Entries</CardTitle>
+                {data?.sourceEntries?.length ? (
+                  <Badge variant="secondary" className="ml-auto">
+                    {data.sourceEntries.length} {data.sourceEntries.length === 1 ? "entry" : "entries"}
+                  </Badge>
+                ) : null}
+              </CardHeader>
+              <CardContent className="pt-6">
+                {!data?.sourceEntries?.length ? (
+                  <div className="flex flex-col items-center justify-center py-12 text-center">
+                    <SvgIcon src="/icons/document.svg" className="mb-3 h-10 w-10 text-slate-300" />
+                    <p className="text-sm italic text-muted-foreground">No daily entries for this week yet.</p>
+                  </div>
+                ) : (
+                  <div className="max-h-[560px] space-y-5 overflow-y-auto pr-1">
+                    {(() => {
+                      // Group entries by date
+                      const grouped = data.sourceEntries.reduce<Record<string, DailyEntry[]>>((acc, entry) => {
+                        const key = entry.entry_date;
+                        if (!acc[key]) acc[key] = [];
+                        acc[key].push(entry);
+                        return acc;
+                      }, {});
+                      const sortedDates = Object.keys(grouped).sort();
 
-            {!data?.sourceEntries?.length ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <SvgIcon src="/icons/document.svg" className="h-10 w-10 text-slate-300 mb-3" />
-                <p className="text-sm text-slate-400 italic">No daily entries for this week yet.</p>
-              </div>
-            ) : (
-              <div className="space-y-5 max-h-[560px] overflow-y-auto pr-1">
-                {(() => {
-                  // Group entries by date
-                  const grouped = data.sourceEntries.reduce<Record<string, DailyEntry[]>>((acc, entry) => {
-                    const key = entry.entry_date;
-                    if (!acc[key]) acc[key] = [];
-                    acc[key].push(entry);
-                    return acc;
-                  }, {});
-                  const sortedDates = Object.keys(grouped).sort();
-
-                  return sortedDates.map((date) => {
-                    const dayEntries = grouped[date];
-                    const dayLabel = new Date(date + "T12:00:00").toLocaleDateString("en-US", {
-                      weekday: "long",
-                      month: "short",
-                      day: "numeric",
-                    });
-                    return (
-                      <div key={date}>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
-                          <span>{dayLabel}</span>
-                          <span className="flex-1 border-t border-slate-100" />
-                        </div>
-                        <div className="space-y-2">
-                          {dayEntries.map((entry) => (
-                            <div
-                              key={entry.id}
-                              className="rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 hover:border-slate-200 transition"
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <p className="text-sm font-semibold text-slate-800 leading-snug">
-                                  {entry.short_title || entry.jira_title || "(No title)"}
-                                </p>
-                              </div>
-                              {entry.work_done && (
-                                <p className="mt-1.5 text-xs text-slate-500 line-clamp-3 leading-relaxed">
-                                  {entry.work_done}
-                                </p>
-                              )}
-                              {entry.section_override && (
-                                <span className="mt-2 inline-block text-[10px] font-semibold text-brand-600 bg-brand-50 rounded-full px-2 py-0.5 border border-brand-100">
-                                  {entry.section_override}
-                                </span>
-                              )}
+                      return sortedDates.map((date) => {
+                        const dayEntries = grouped[date];
+                        const dayLabel = new Date(date + "T12:00:00").toLocaleDateString("en-US", {
+                          weekday: "long",
+                          month: "short",
+                          day: "numeric",
+                        });
+                        return (
+                          <div key={date}>
+                            <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                              <span>{dayLabel}</span>
+                              <span className="flex-1 border-t" />
                             </div>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  });
-                })()}
-              </div>
-            )}
+                            <div className="space-y-2">
+                              {dayEntries.map((entry) => (
+                                <div
+                                  key={entry.id}
+                                  className="rounded-lg border bg-muted/50 px-4 py-3 transition hover:border-slate-300"
+                                >
+                                  <p className="text-sm font-semibold leading-snug text-foreground">
+                                    {entry.short_title || entry.jira_title || "(No title)"}
+                                  </p>
+                                  {entry.work_done && (
+                                    <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                                      {entry.work_done}
+                                    </p>
+                                  )}
+                                  {entry.section_override && (
+                                    <Badge variant="info" className="mt-2 text-[10px]">
+                                      {entry.section_override}
+                                    </Badge>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
-        </div>
-      )}
+        </TabsContent>
 
-      {activeTab === "zoho" && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
-          <div className="flex flex-col gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1">
-              <h2 className="text-lg font-bold text-slate-900">Zoho timesheet draft</h2>
-              <p className="text-sm text-slate-500 max-w-xl">
-                Keeps default Stand-up rows, then consolidates weekly work into at most 2 ABM - AIPD work rows.
-              </p>
-            </div>
-            
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-testid="generate-zoho-timesheet"
-                className="w-full sm:w-auto rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={generateZohoTimesheet}
-                disabled={zohoLoading || !data?.sourceEntries.length}
-              >
-                {zohoLoading ? "Generating..." : zohoDraft ? "Regenerate Zoho draft" : "Generate Zoho draft"}
-              </button>
-              <button
-                type="button"
-                data-testid="fill-zoho-browser"
-                className="w-full sm:w-auto rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={fillZohoInBrowser}
-                disabled={!zohoDraft || zohoFillLoading}
-              >
-                {zohoFillLoading ? "Opening browser..." : "Fill in Zoho browser"}
-              </button>
-              <button
-                type="button"
-                data-testid="copy-zoho-timesheet"
-                className="w-full sm:w-auto rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-sm font-semibold shadow-sm transition disabled:opacity-50"
-                onClick={copyZohoTimesheet}
-                disabled={!zohoDraft}
-              >
-                Copy JSON
-              </button>
-              <button
-                type="button"
-                data-testid="copy-zoho-bookmarklet"
-                className="w-full sm:w-auto rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-sm font-semibold shadow-sm transition"
-                onClick={copyZohoBookmarklet}
-              >
-                Copy fill bookmarklet
-              </button>
-            </div>
-          </div>
+        <TabsContent value="zoho" className="mt-6">
+          <Card className="shadow-sm">
+            <CardHeader className="gap-4 space-y-0 border-b pb-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="space-y-1">
+                <CardTitle className="text-lg">Zoho timesheet draft</CardTitle>
+                <CardDescription className="max-w-xl">
+                  Adds your constant rows (e.g. Stand-ups), then consolidates weekly work into at most 2 ABM - AIPD
+                  work rows. Copy the JSON and enter it in Zoho.
+                </CardDescription>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  data-testid="generate-zoho-timesheet"
+                  className="w-full sm:w-auto"
+                  onClick={generateZohoTimesheet}
+                  disabled={zohoLoading || !data?.sourceEntries.length}
+                >
+                  {zohoLoading ? "Generating..." : zohoDraft ? "Regenerate Zoho draft" : "Generate Zoho draft"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  data-testid="copy-zoho-timesheet"
+                  aria-label="Copy JSON"
+                  title="Copy JSON"
+                  onClick={copyZohoTimesheet}
+                  disabled={!zohoDraft}
+                >
+                  <SvgIcon src="/icons/copy.svg" className="h-5 w-5" />
+                </Button>
+              </div>
+            </CardHeader>
 
-          <div className="rounded-lg bg-slate-50 p-5 border border-slate-100">
-            <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-600">
-              <li>Ensure you are logged into Zoho Projects in your current browser session.</li>
-              <li>Verify that the &quot;ABM - AIPD&quot; project is active in your timesheet list.</li>
-              <li>Click <strong>Fill in Zoho browser</strong> to push the consolidated hours automatically.</li>
-              <li>Review and submit the timesheet within the Zoho interface.</li>
-            </ol>
-            <div className="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-              <div>
-                First run: <code className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">npx playwright install chromium</code>
-              </div>
-              <div>
-                Fallback:{" "}
-                <a className="font-semibold text-brand-600 hover:text-brand-700 underline" href="/zoho-fill">
-                  bookmarklet install
-                </a>{" "}
-                + Copy JSON.
-              </div>
-            </div>
-          </div>
+            <CardContent className="space-y-6 pt-6">
+              <ZohoConstantRowsEditor onSaved={setMessage} />
 
-          {data && (
-            <div className="space-y-4 pt-2">
-              <div className="text-sm font-semibold text-slate-700">
-                Summary: Week {zohoDraft ? zohoDraft.week.start_date : data.weekStart} to {zohoDraft ? zohoDraft.week.end_date : data.weekEnd} · Total {zohoDraft ? zohoDraft.week.total_hours : "00:00"} {zohoDraft && `· ${zohoUsedLlm ? "LLM grouping" : "fallback grouping"}`}
-              </div>
-              <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                  <thead className="bg-slate-50">
-                    <tr>
-                      <th className="px-4 py-3 font-semibold text-slate-600">#</th>
-                      <th className="px-4 py-3 font-semibold text-slate-600">Project</th>
-                      <th className="px-4 py-3 font-semibold text-slate-600">Job</th>
-                      <th className="px-4 py-3 font-semibold text-slate-600">Work item</th>
-                      {zohoDates.map((date) => (
-                        <th key={date} className="px-4 py-3 font-semibold text-slate-600 whitespace-nowrap">
-                          {date.slice(5)}
-                        </th>
-                      ))}
-                      <th className="px-4 py-3 font-semibold text-slate-600">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
-                    {zohoDraft ? (
-                      zohoDraft.entries.map((row) => (
-                        <tr key={`${row.serial_number}-${row.work_item}`} className="hover:bg-slate-50/50 transition duration-150">
-                          <td className="px-4 py-3 text-slate-500 font-medium">{row.serial_number}</td>
-                          <td className="px-4 py-3 text-slate-900 font-medium whitespace-nowrap">{row.project_name}</td>
-                          <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{row.job_name}</td>
-                          <td className="px-4 py-3 text-slate-600 max-w-xs">{row.work_item}</td>
+              {data && (
+                <div className="space-y-4 pt-2">
+                  <div className="text-sm font-semibold text-secondary-foreground">
+                    Summary: Week {zohoDraft ? zohoDraft.week.start_date : data.weekStart} to{" "}
+                    {zohoDraft ? zohoDraft.week.end_date : data.weekEnd} · Total{" "}
+                    {zohoDraft ? zohoDraft.week.total_hours : "00:00"}{" "}
+                    {zohoDraft && `· ${zohoUsedLlm ? "LLM grouping" : "fallback grouping"}`}
+                  </div>
+                  <div className="rounded-lg border shadow-sm">
+                    <Table>
+                      <TableHeader className="bg-muted/50">
+                        <TableRow>
+                          <TableHead>#</TableHead>
+                          <TableHead>Project</TableHead>
+                          <TableHead>Job</TableHead>
+                          <TableHead>Work item</TableHead>
                           {zohoDates.map((date) => (
-                            <td key={date} className="px-4 py-3 font-mono tabular-nums text-slate-600">
-                              {row.time_entries[date] ?? "00:00"}
-                            </td>
+                            <TableHead key={date} className="whitespace-nowrap">
+                              {date.slice(5)}
+                            </TableHead>
                           ))}
-                          <td className="px-4 py-3 font-mono tabular-nums font-semibold text-slate-900">{row.total}</td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={5 + zohoDates.length} className="px-4 py-8 text-center text-slate-400 italic">
-                          No Zoho timesheet draft generated. Click &quot;Generate Zoho draft&quot; above.
-                        </td>
-                      </tr>
-                    )}
-                    <tr className="bg-slate-50/75 font-semibold text-slate-900">
-                      <td className="px-4 py-3" colSpan={4}>
-                        Daily Totals
-                      </td>
-                      {zohoDates.map((date) => (
-                        <td key={date} className="px-4 py-3 font-mono tabular-nums">
-                          {zohoDraft ? zohoDraft.daily_totals[date] : "00:00"}
-                        </td>
-                      ))}
-                      <td className="px-4 py-3 font-mono tabular-nums text-brand-600 font-bold">{zohoDraft ? zohoDraft.week.total_hours : "00:00"}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+                          <TableHead>Total</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {zohoDraft ? (
+                          zohoDraft.entries.map((row) => (
+                            <TableRow key={`${row.serial_number}-${row.work_item}`}>
+                              <TableCell className="font-medium text-muted-foreground">{row.serial_number}</TableCell>
+                              <TableCell className="whitespace-nowrap font-medium">{row.project_name}</TableCell>
+                              <TableCell className="whitespace-nowrap text-muted-foreground">{row.job_name}</TableCell>
+                              <TableCell className="max-w-xs text-secondary-foreground">{row.work_item}</TableCell>
+                              {zohoDates.map((date) => (
+                                <TableCell key={date} className="font-mono tabular-nums text-secondary-foreground">
+                                  {row.time_entries[date] ?? "00:00"}
+                                </TableCell>
+                              ))}
+                              <TableCell className="font-mono font-semibold tabular-nums">{row.total}</TableCell>
+                            </TableRow>
+                          ))
+                        ) : (
+                          <TableRow>
+                            <TableCell
+                              colSpan={5 + zohoDates.length}
+                              className="py-8 text-center italic text-muted-foreground"
+                            >
+                              No Zoho timesheet draft generated. Click &quot;Generate Zoho draft&quot; above.
+                            </TableCell>
+                          </TableRow>
+                        )}
+                        <TableRow className="bg-muted/50 font-semibold hover:bg-muted/50">
+                          <TableCell colSpan={4}>Daily Totals</TableCell>
+                          {zohoDates.map((date) => (
+                            <TableCell key={date} className="font-mono tabular-nums">
+                              {zohoDraft ? zohoDraft.daily_totals[date] : "00:00"}
+                            </TableCell>
+                          ))}
+                          <TableCell className="font-mono font-bold tabular-nums text-primary">
+                            {zohoDraft ? zohoDraft.week.total_hours : "00:00"}
+                          </TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+              )}
 
-          {message && (
-            <p className="mt-4 rounded-lg bg-brand-50 border border-brand-100 p-3 text-sm font-medium text-brand-700">
-              {message}
-            </p>
-          )}
-        </section>
-      )}
+              {messageAlert}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

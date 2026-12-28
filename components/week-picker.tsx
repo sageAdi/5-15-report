@@ -13,6 +13,9 @@ import {
   subWeeks,
 } from "date-fns";
 import { SvgIcon } from "@/components/svg-icon";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 interface WeekPickerProps {
   /** Monday of the selected week, as "yyyy-MM-dd". */
@@ -63,135 +66,119 @@ export function WeekPicker({ value, onChange, disabled }: WeekPickerProps) {
     if (next !== value) onChange(next);
   }
 
-  const arrowClass =
-    "rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-50";
-
   return (
     <div className="flex items-center gap-1.5" data-testid="week-picker">
       {value !== thisMonday && (
-        <button
-          type="button"
-          className="mr-1 text-xs font-semibold text-brand-600 hover:text-brand-800 disabled:opacity-50"
+        <Button
+          variant="link"
+          size="sm"
+          className="px-1"
           onClick={() => choose(parseDay(thisMonday))}
           disabled={disabled}
         >
           This week
-        </button>
+        </Button>
       )}
-      <button
-        type="button"
-        className={arrowClass}
+      <Button
+        variant="outline"
+        size="icon"
+        className="h-8 w-8"
         onClick={() => choose(subWeeks(selected, 1))}
         disabled={disabled}
         aria-label="Previous week"
+        title="Previous week"
       >
-        ‹
-      </button>
+        <SvgIcon src="/icons/chevron-left.svg" className="h-4 w-4" />
+      </Button>
 
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          disabled={disabled}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus:border-brand-600 focus:outline-none disabled:opacity-50"
-        >
-          <SvgIcon src="/icons/calendar.svg" className="h-4 w-4 text-slate-500" />
-          <span className="whitespace-nowrap">{formatWeekRange(value)}</span>
-        </button>
-
-        {open && (
-          <>
-            <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-            <div
-              role="dialog"
-              aria-label="Choose a week"
-              className="absolute left-0 md:left-auto md:right-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-4 shadow-xl z-20 space-y-3"
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="outline" size="sm" className="font-semibold" disabled={disabled}>
+            <SvgIcon src="/icons/calendar.svg" className="h-4 w-4 text-muted-foreground" />
+            <span className="whitespace-nowrap">{formatWeekRange(value)}</span>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-64 space-y-3 p-4" aria-label="Choose a week">
+          <div className="flex items-center justify-between border-b pb-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={() => setCalendarMonth((m) => subMonths(m, 1))}
+              aria-label="Previous month"
+              title="Previous month"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <button
-                  type="button"
-                  className="p-1 hover:bg-slate-100 rounded text-slate-600 transition"
-                  onClick={() => setCalendarMonth((m) => subMonths(m, 1))}
-                  aria-label="Previous month"
-                >
-                  &larr;
-                </button>
-                <span className="text-sm font-bold text-slate-900">
-                  {format(calendarMonth, "MMMM yyyy")}
-                </span>
-                <button
-                  type="button"
-                  className="p-1 hover:bg-slate-100 rounded text-slate-600 transition"
-                  onClick={() => setCalendarMonth((m) => addMonths(m, 1))}
-                  aria-label="Next month"
-                >
-                  &rarr;
-                </button>
-              </div>
+              <SvgIcon src="/icons/chevron-left.svg" className="h-4 w-4" />
+            </Button>
+            <span className="text-sm font-bold text-foreground">{format(calendarMonth, "MMMM yyyy")}</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={() => setCalendarMonth((m) => addMonths(m, 1))}
+              aria-label="Next month"
+              title="Next month"
+            >
+              <SvgIcon src="/icons/chevron-right.svg" className="h-4 w-4" />
+            </Button>
+          </div>
 
-              <div className="space-y-1">
-                <div className="grid grid-cols-5 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                  <span>M</span>
-                  <span>T</span>
-                  <span>W</span>
-                  <span>T</span>
-                  <span>F</span>
-                </div>
-
-                {weeks.map((monday) => {
-                  const mondayStr = toDayStr(monday);
-                  const isSelected = mondayStr === value;
-                  return (
-                    <button
-                      key={mondayStr}
-                      type="button"
-                      onClick={() => choose(monday)}
-                      aria-label={`Week of ${formatWeekRange(mondayStr)}`}
-                      aria-pressed={isSelected}
-                      className={`group grid w-full grid-cols-5 rounded-lg py-1.5 text-center text-xs transition duration-150 ${
-                        isSelected
-                          ? "bg-brand-600 text-white"
-                          : "text-slate-700 hover:bg-brand-50 hover:text-brand-700"
-                      }`}
-                    >
-                      {[0, 1, 2, 3, 4].map((dayIdx) => {
-                        const day = addDays(monday, dayIdx);
-                        return (
-                          <span
-                            key={dayIdx}
-                            className={`font-medium ${
-                              isSelected
-                                ? "text-white"
-                                : isSameMonth(day, calendarMonth)
-                                  ? "text-slate-800 group-hover:text-brand-700"
-                                  : "text-slate-300"
-                            }`}
-                          >
-                            {format(day, "d")}
-                          </span>
-                        );
-                      })}
-                    </button>
-                  );
-                })}
-              </div>
-
+          <div className="space-y-1">
+            <div className="mb-1 grid grid-cols-5 text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span>M</span>
+              <span>T</span>
+              <span>W</span>
+              <span>T</span>
+              <span>F</span>
             </div>
-          </>
-        )}
-      </div>
 
-      <button
-        type="button"
-        className={arrowClass}
+            {weeks.map((monday) => {
+              const mondayStr = toDayStr(monday);
+              const isSelected = mondayStr === value;
+              return (
+                <button
+                  key={mondayStr}
+                  type="button"
+                  onClick={() => choose(monday)}
+                  aria-label={`Week of ${formatWeekRange(mondayStr)}`}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    "group grid w-full grid-cols-5 rounded-md py-1.5 text-center text-xs transition",
+                    isSelected ? "bg-primary text-primary-foreground" : "hover:bg-accent"
+                  )}
+                >
+                  {[0, 1, 2, 3, 4].map((dayIdx) => {
+                    const day = addDays(monday, dayIdx);
+                    return (
+                      <span
+                        key={dayIdx}
+                        className={cn(
+                          "font-medium",
+                          !isSelected && (isSameMonth(day, calendarMonth) ? "text-foreground" : "text-slate-300")
+                        )}
+                      >
+                        {format(day, "d")}
+                      </span>
+                    );
+                  })}
+                </button>
+              );
+            })}
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      <Button
+        variant="outline"
+        size="icon"
+        className="h-8 w-8"
         onClick={() => choose(addWeeks(selected, 1))}
         disabled={disabled}
         aria-label="Next week"
+        title="Next week"
       >
-        ›
-      </button>
+        <SvgIcon src="/icons/chevron-right.svg" className="h-4 w-4" />
+      </Button>
     </div>
   );
 }

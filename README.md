@@ -46,13 +46,9 @@ Or paste [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_
 npm run dev
 ```
 
-7. (Optional) Zoho Weekly Log fill via Playwright — one-time browser install:
+7. Apply `supabase/migrations/004_zoho_constant_rows.sql` (in the Supabase SQL Editor) to enable editable Zoho constant rows.
 
-```bash
-npx playwright install chromium
-```
-
-On Weekly Review, generate a Zoho draft, then **Fill in Zoho browser**. The app opens headed Chromium (login profile under `.local/`), fills the grid, and never clicks Save. Local `npm run dev` only — not on Vercel.
+On Weekly Review → Zoho Timesheet Draft, edit **Constant rows** (e.g. Stand-ups), generate the draft, then **Copy JSON** and enter the hours in Zoho.
 
 ## Auth (current)
 

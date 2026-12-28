@@ -1,4 +1,5 @@
 import { addDays, format, getDay, parseISO, subDays } from "date-fns";
+import { z } from "zod";
 import { JOB_NAMES } from "@/docs/zoho";
 
 export const DEFAULT_ZOHO_PROJECT = "ABM - AIPD";
@@ -35,12 +36,35 @@ export interface WorkRowAllocation {
   minutes_by_date: Record<string, number>;
 }
 
-/** Fixed Stand-up rows applied every week before LLM work rows. */
-export const DEFAULT_STANDUP_TEMPLATES: Array<{
+/** A row with the same hours every week (e.g. Stand-ups), applied before LLM work rows. */
+export interface ConstantRowTemplate {
   job_name: string;
   work_item: string;
   minutes_by_weekday: Partial<Record<WeekdayKey, number>>;
-}> = [
+}
+
+const minutesSchema = z.number().int().min(0).max(TARGET_WEEKDAY_MINUTES);
+
+export const constantRowTemplateSchema = z.object({
+  job_name: z.string().trim().min(1).max(100),
+  work_item: z.string().trim().min(1).max(200),
+  minutes_by_weekday: z
+    .object({
+      sun: minutesSchema,
+      mon: minutesSchema,
+      tue: minutesSchema,
+      wed: minutesSchema,
+      thu: minutesSchema,
+      fri: minutesSchema,
+      sat: minutesSchema,
+    })
+    .partial(),
+});
+
+export const constantRowsSchema = z.array(constantRowTemplateSchema).max(20);
+
+/** Default constant rows, used when the user has not saved their own. */
+export const DEFAULT_STANDUP_TEMPLATES: ConstantRowTemplate[] = [
   {
     job_name: "Stand-up",
     work_item: "Meeting",
@@ -119,8 +143,18 @@ export function emptyTimeEntries(allDates: string[]): Record<string, string> {
   return Object.fromEntries(allDates.map((date) => [date, "00:00"]));
 }
 
-export function buildDefaultStandupRows(allDates: string[]): ZohoTimeRow[] {
-  return DEFAULT_STANDUP_TEMPLATES.map((template, index) => {
+/** The user's saved constant rows, or the defaults when none are saved or the value is invalid. */
+export function resolveConstantRows(saved: unknown): ConstantRowTemplate[] {
+  if (saved == null) return DEFAULT_STANDUP_TEMPLATES;
+  const parsed = constantRowsSchema.safeParse(saved);
+  return parsed.success ? parsed.data : DEFAULT_STANDUP_TEMPLATES;
+}
+
+export function buildConstantRows(
+  allDates: string[],
+  templates: ConstantRowTemplate[] = DEFAULT_STANDUP_TEMPLATES
+): ZohoTimeRow[] {
+  return templates.map((template, index) => {
     const time_entries = emptyTimeEntries(allDates);
     let totalMinutes = 0;
 
@@ -144,14 +178,17 @@ export function buildDefaultStandupRows(allDates: string[]): ZohoTimeRow[] {
   });
 }
 
-/** Remaining billable minutes per weekday after default standups (target 8h/day). */
-export function remainingMinutesByDate(weekdays: string[]): Record<string, number> {
+/** Remaining billable minutes per weekday after constant rows (target 8h/day). */
+export function remainingMinutesByDate(
+  weekdays: string[],
+  templates: ConstantRowTemplate[] = DEFAULT_STANDUP_TEMPLATES
+): Record<string, number> {
   const standupMinutesByDate: Record<string, number> = {};
 
   for (const date of weekdays) {
     const key = weekdayKeyForDate(date);
     let used = 0;
-    for (const template of DEFAULT_STANDUP_TEMPLATES) {
+    for (const template of templates) {
       used += template.minutes_by_weekday[key] ?? 0;
     }
     standupMinutesByDate[date] = Math.max(0, TARGET_WEEKDAY_MINUTES - used);
@@ -167,11 +204,12 @@ export function sumTimeEntries(time_entries: Record<string, string>): number {
 export function assembleTimesheetDraft(
   weekStartMon: string,
   weekEndFri: string,
-  workRows: WorkRowAllocation[]
+  workRows: WorkRowAllocation[],
+  constantRows: ConstantRowTemplate[] = DEFAULT_STANDUP_TEMPLATES
 ): ZohoTimesheetDraft {
   const { start_date, end_date, allDates, weekdays } = getZohoCalendarWeek(weekStartMon, weekEndFri);
-  const standupRows = buildDefaultStandupRows(allDates);
-  const remaining = remainingMinutesByDate(weekdays);
+  const standupRows = buildConstantRows(allDates, constantRows);
+  const remaining = remainingMinutesByDate(weekdays, constantRows);
 
   const normalizedWork = normalizeWorkRows(workRows, weekdays, remaining, allDates);
 

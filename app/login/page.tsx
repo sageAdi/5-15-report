@@ -2,6 +2,11 @@
 
 import { FormEvent, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -40,50 +45,49 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="card w-full max-w-md">
-        <div className="flex flex-col items-center mb-6">
-          <img src="/logo.svg" alt="LogBridge Logo" className="h-16 w-16 mb-3 rounded-xl shadow-sm" />
-          <h1 className="text-2xl font-bold text-slate-900">LogBridge</h1>
-          <p className="mt-1 text-sm text-slate-500">5-15 Status &amp; Timesheet Bridge</p>
-        </div>
-        <p className="text-center text-sm text-slate-600">
-          Sign in with a magic link sent to your email.
-        </p>
+      <Card className="w-full max-w-md shadow-sm">
+        <CardHeader className="items-center text-center">
+          <img src="/logo.svg" alt="LogBridge Logo" className="mb-3 h-16 w-16 rounded-xl shadow-sm" />
+          <CardTitle className="text-2xl font-bold">LogBridge</CardTitle>
+          <CardDescription>5-15 Status &amp; Timesheet Bridge</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-center text-sm text-muted-foreground">Sign in with a magic link sent to your email.</p>
 
-        {sent ? (
-          <div className="mt-6 rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-700" data-testid="magic-link-sent">
-            Check your email for a sign-in link. You can close this tab after you click it.
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4" data-testid="magic-link-form">
-            <div>
-              <label className="label" htmlFor="email">
-                Work email
-              </label>
-              <input
-                id="email"
-                data-testid="login-email"
-                type="email"
-                className="input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                placeholder="you@company.com"
-              />
-            </div>
-            <button
-              type="submit"
-              data-testid="send-magic-link"
-              className="btn-primary w-full"
-              disabled={loading || !email.trim()}
-            >
-              {loading ? "Sending..." : "Send magic link"}
-            </button>
-            {error && <p className="text-sm text-red-600">{error}</p>}
-          </form>
-        )}
-      </div>
+          {sent ? (
+            <Alert variant="info" className="mt-6" data-testid="magic-link-sent">
+              <AlertDescription>
+                Check your email for a sign-in link. You can close this tab after you click it.
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4" data-testid="magic-link-form">
+              <div className="space-y-1.5">
+                <Label htmlFor="email">Work email</Label>
+                <Input
+                  id="email"
+                  data-testid="login-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  placeholder="you@company.com"
+                />
+              </div>
+              <Button
+                type="submit"
+                data-testid="send-magic-link"
+                className="w-full"
+                disabled={loading || !email.trim()}
+              >
+                {loading ? "Sending..." : "Send magic link"}
+              </Button>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+            </form>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

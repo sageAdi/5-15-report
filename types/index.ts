@@ -14,6 +14,8 @@ export interface User {
   cc_list: string[];
   github_username: string | null;
   github_pat: string | null;
+  /** Saved Zoho constant rows (ConstantRowTemplate[]); null means use the defaults. */
+  zoho_constant_rows?: unknown;
   created_at: string;
   updated_at: string;
 }

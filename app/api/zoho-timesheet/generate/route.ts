@@ -3,6 +3,7 @@ import { generateZohoTimesheet } from "@/lib/ai-zoho-timesheet";
 import { isErrorResponse, requireSessionUser } from "@/lib/api-auth";
 import { loadReportSourceEntries } from "@/lib/report-sources";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { resolveConstantRows } from "@/lib/zoho-timesheet";
 
 export async function POST(request: Request) {
   const auth = await requireSessionUser();
@@ -37,7 +38,8 @@ export async function POST(request: Request) {
   const { draft, usedLlm } = await generateZohoTimesheet(
     entries,
     week.weekStartStr,
-    week.weekEndStr
+    week.weekEndStr,
+    resolveConstantRows(auth.user.zoho_constant_rows)
   );
 
   return NextResponse.json({

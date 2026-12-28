@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { addDays, format } from "date-fns";
 import type { DailyEntry, GitHubCommit } from "@/types";
 import { SvgIcon } from "@/components/svg-icon";
-import { EntryCard, EntryColumnLabels, EntryRow, pillButton, pillIdle, type FormMessage } from "./entry-ui";
+import { Button } from "@/components/ui/button";
+import { EntryCard, EntryColumnLabels, EntryRow, type FormMessage } from "./entry-ui";
 
 /** One editable line in the weekly table. `id` is set once the row exists in the database. */
 interface WeekRow {
@@ -275,47 +276,48 @@ export function WeeklyTab({ monday, onUnsavedChange }: WeeklyTabProps) {
       actions={
         <>
           {githubConfigured === true && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               data-testid="fill-from-github"
-              className={`${pillButton} ${pillIdle}`}
               onClick={fillFromGitHub}
               disabled={githubLoading || loading}
             >
               <SvgIcon src="/icons/github.svg" className="h-3.5 w-3.5" />
               {githubLoading ? "Filling…" : "Fill from GitHub"}
-            </button>
+            </Button>
           )}
           {githubConfigured === false && (
-            <a
-              href="/settings"
-              title="Add your GitHub username and token in Settings to fill the week from your commits"
-              className={`${pillButton} ${pillIdle}`}
-            >
-              <SvgIcon src="/icons/github.svg" className="h-3.5 w-3.5" />
-              Connect GitHub
-            </a>
+            <Button asChild variant="outline" size="sm">
+              <a
+                href="/settings"
+                title="Add your GitHub username and token in Settings to fill the week from your commits"
+              >
+                <SvgIcon src="/icons/github.svg" className="h-3.5 w-3.5" />
+                Connect GitHub
+              </a>
+            </Button>
           )}
         </>
       }
       message={message}
       footerActions={
-        <button
+        <Button
           type="button"
           data-testid="save-week"
-          className="btn-primary"
           onClick={saveWeek}
           disabled={saving || loading || !hasUnsaved}
         >
           {saving ? "Saving…" : "Save week"}
-        </button>
+        </Button>
       }
     >
       <EntryColumnLabels />
       {loading ? (
-        <p className="px-5 py-10 text-center text-sm text-slate-500">Loading…</p>
+        <p className="px-5 py-10 text-center text-sm text-muted-foreground">Loading…</p>
       ) : (
-        <div className="divide-y divide-slate-100" data-testid="weekly-entry-table">
+        <div className="divide-y" data-testid="weekly-entry-table">
           {rows.map((row, index) => {
             const firstOfDay = index === 0 || rows[index - 1].entry_date !== row.entry_date;
             const lastOfDay = index === rows.length - 1 || rows[index + 1].entry_date !== row.entry_date;
@@ -331,13 +333,17 @@ export function WeeklyTab({ monday, onUnsavedChange }: WeeklyTabProps) {
                 dirty={row.dirty}
                 dateExtra={
                   lastOfDay && (
-                    <button
+                    <Button
                       type="button"
-                      className="text-xs font-medium text-brand-600 hover:text-brand-800"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Add row for this day"
+                      title="Add row for this day"
+                      className="h-7 w-7 text-primary hover:bg-brand-50 hover:text-brand-800"
                       onClick={() => addRow(row.entry_date)}
                     >
-                      + Add row
-                    </button>
+                      <SvgIcon src="/icons/plus.svg" className="h-4 w-4" />
+                    </Button>
                   )
                 }
               />

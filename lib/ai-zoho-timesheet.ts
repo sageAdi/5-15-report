@@ -6,6 +6,7 @@ import {
   getAllowedJobsForProject,
   getZohoCalendarWeek,
   remainingMinutesByDate,
+  type ConstantRowTemplate,
   type WorkRowAllocation,
   type ZohoTimesheetDraft,
 } from "@/lib/zoho-timesheet";
@@ -45,16 +46,17 @@ function summarizeWorkItem(entries: DailyEntry[]): string {
 export async function generateZohoTimesheet(
   entries: DailyEntry[],
   weekStart: string,
-  weekEnd: string
+  weekEnd: string,
+  constantRows: ConstantRowTemplate[]
 ): Promise<{ draft: ZohoTimesheetDraft; usedLlm: boolean }> {
   const { weekdays } = getZohoCalendarWeek(weekStart, weekEnd);
-  const remaining = remainingMinutesByDate(weekdays);
+  const remaining = remainingMinutesByDate(weekdays, constantRows);
   const allowedJobs = getAllowedJobsForProject().filter((job) => job !== "Stand-up");
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || entries.length === 0) {
     const fallback = buildFallbackWorkRows(weekdays, remaining, summarizeWorkItem(entries));
-    return { draft: assembleTimesheetDraft(weekStart, weekEnd, fallback), usedLlm: false };
+    return { draft: assembleTimesheetDraft(weekStart, weekEnd, fallback, constantRows), usedLlm: false };
   }
 
   const ai = new GoogleGenAI({ apiKey });
@@ -63,7 +65,8 @@ export async function generateZohoTimesheet(
     .join("\n");
 
   const systemPrompt = `You build Zoho People weekly timesheet WORK rows for a software developer.
-Default Stand-up rows are already applied elsewhere — do NOT create Stand-up rows.
+Constant rows are already applied elsewhere — do NOT create rows for them:
+${constantRows.map((row) => `- ${row.job_name}: ${row.work_item}`).join("\n") || "- (none)"}
 
 Rules:
 - Project is always "ABM - AIPD" (do not change project).
@@ -84,7 +87,7 @@ Rules:
 Allowed job names:
 ${allowedJobs.map((job) => `- ${job}`).join("\n")}
 
-Remaining minutes to allocate per weekday (after standups):
+Remaining minutes to allocate per weekday (after constant rows):
 ${remainingText}
 
 Source daily entries:
@@ -118,11 +121,11 @@ ${buildSourceMaterial(entries)}`;
     }));
 
     return {
-      draft: assembleTimesheetDraft(weekStart, weekEnd, workRows),
+      draft: assembleTimesheetDraft(weekStart, weekEnd, workRows, constantRows),
       usedLlm: true,
     };
   } catch {
     const fallback = buildFallbackWorkRows(weekdays, remaining, summarizeWorkItem(entries));
-    return { draft: assembleTimesheetDraft(weekStart, weekEnd, fallback), usedLlm: false };
+    return { draft: assembleTimesheetDraft(weekStart, weekEnd, fallback, constantRows), usedLlm: false };
   }
 }

@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 import type { User, UserRole } from "@/types";
+import { SvgIcon } from "@/components/svg-icon";
 import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 
 export default function SettingsPage() {
   const [form, setForm] = useState({
@@ -69,7 +76,7 @@ export default function SettingsPage() {
   }
 
   if (loading) {
-    return <p className="text-sm text-slate-500">Loading settings...</p>;
+    return <p className="text-sm text-muted-foreground">Loading settings...</p>;
   }
 
   return (
@@ -79,35 +86,35 @@ export default function SettingsPage() {
         description="Manager details and timezone are used for report generation and Outlook drafts."
       />
 
-      <form onSubmit={handleSubmit} className="card space-y-4" data-testid="settings-form">
-        <div>
-          <label className="label" htmlFor="full_name">Full name</label>
-          <input
+      <Card className="shadow-sm">
+      <CardContent className="pt-6">
+      <form onSubmit={handleSubmit} className="space-y-4" data-testid="settings-form">
+        <div className="space-y-1.5">
+          <Label htmlFor="full_name">Full name</Label>
+          <Input
             id="full_name"
-            className="input"
             value={form.full_name}
             onChange={(e) => setForm({ ...form, full_name: e.target.value })}
             required
           />
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <label className="label" htmlFor="role">Role</label>
-            <select
-              id="role"
-              className="input"
-              value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })}
-            >
-              <option value="developer">Developer</option>
-              <option value="manager">Reporting manager</option>
-            </select>
+          <div className="space-y-1.5">
+            <Label htmlFor="role">Role</Label>
+            <Select value={form.role} onValueChange={(value) => setForm({ ...form, role: value as UserRole })}>
+              <SelectTrigger id="role">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="developer">Developer</SelectItem>
+                <SelectItem value="manager">Reporting manager</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-          <div>
-            <label className="label" htmlFor="timezone">Timezone</label>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="timezone">Timezone</Label>
+            <Input
               id="timezone"
-              className="input"
               value={form.timezone}
               onChange={(e) => setForm({ ...form, timezone: e.target.value })}
               required
@@ -115,31 +122,28 @@ export default function SettingsPage() {
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <label className="label" htmlFor="manager_name">Manager name</label>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="manager_name">Manager name</Label>
+            <Input
               id="manager_name"
-              className="input"
               value={form.manager_name}
               onChange={(e) => setForm({ ...form, manager_name: e.target.value })}
             />
           </div>
-          <div>
-            <label className="label" htmlFor="manager_email">Manager email</label>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="manager_email">Manager email</Label>
+            <Input
               id="manager_email"
               type="email"
-              className="input"
               value={form.manager_email}
               onChange={(e) => setForm({ ...form, manager_email: e.target.value })}
             />
           </div>
         </div>
-        <div>
-          <label className="label" htmlFor="cc_list">CC list (comma-separated)</label>
-          <input
+        <div className="space-y-1.5">
+          <Label htmlFor="cc_list">CC list (comma-separated)</Label>
+          <Input
             id="cc_list"
-            className="input"
             value={form.cc_list}
             onChange={(e) => setForm({ ...form, cc_list: e.target.value })}
             placeholder="colleague@company.com, team@company.com"
@@ -147,63 +151,71 @@ export default function SettingsPage() {
         </div>
 
         {/* GitHub credentials */}
-        <div className="border-t border-slate-100 pt-4 space-y-4">
+        <Separator />
+        <div className="space-y-4">
           <div>
-            <h3 className="text-sm font-semibold text-slate-700 mb-1">GitHub integration</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="mb-1 text-sm font-semibold text-secondary-foreground">GitHub integration</h3>
+            <p className="text-xs text-muted-foreground">
               Used to fill the Weekly Entry tab on the Log Work page from your commits.{" "}
               <a
                 href="https://github.com/settings/tokens/new?description=5-15+report&scopes=repo"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-600 underline hover:text-brand-800"
+                className="text-primary underline hover:text-brand-800"
               >
                 Create a Personal Access Token
               </a>{" "}
-              with <code className="bg-slate-100 px-1 rounded text-xs">repo</code> scope (classic token works fine).
+              with <code className="rounded bg-muted px-1 text-xs">repo</code> scope (classic token works fine).
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="label" htmlFor="github_username">GitHub username</label>
-              <input
+            <div className="space-y-1.5">
+              <Label htmlFor="github_username">GitHub username</Label>
+              <Input
                 id="github_username"
-                className="input"
                 value={form.github_username}
                 onChange={(e) => setForm({ ...form, github_username: e.target.value })}
                 placeholder="your-github-handle"
                 autoComplete="off"
               />
             </div>
-            <div>
-              <label className="label" htmlFor="github_pat">Personal Access Token</label>
+            <div className="space-y-1.5">
+              <Label htmlFor="github_pat">Personal Access Token</Label>
               <div className="relative">
-                <input
+                <Input
                   id="github_pat"
                   type={showPat ? "text" : "password"}
-                  className="input pr-20"
+                  className="pr-12"
                   value={form.github_pat}
                   onChange={(e) => setForm({ ...form, github_pat: e.target.value })}
                   placeholder="ghp_••••••••••••••••••"
                   autoComplete="off"
                 />
-                <button
+                <Button
                   type="button"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-slate-700 px-1"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={showPat ? "Hide token" : "Show token"}
+                  title={showPat ? "Hide token" : "Show token"}
+                  className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
                   onClick={() => setShowPat((v) => !v)}
                 >
-                  {showPat ? "Hide" : "Show"}
-                </button>
+                  <SvgIcon src={showPat ? "/icons/eye-off.svg" : "/icons/eye.svg"} className="h-4 w-4" />
+                </Button>
               </div>
             </div>
           </div>
         </div>
 
-        <button type="submit" data-testid="save-settings" className="btn-primary">
-          Save settings
-        </button>
-        {message && <p className="text-sm text-brand-700">{message}</p>}
+        <div className="flex items-center justify-end gap-3">
+          {message && <p className="mr-auto text-sm text-brand-700">{message}</p>}
+          <Button type="submit" data-testid="save-settings">
+            Save settings
+          </Button>
+        </div>
       </form>
+      </CardContent>
+      </Card>
     </div>
   );
 }

@@ -9,18 +9,29 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:ai-report": "playwright test tests/ai-report.spec.ts",
-    "db:migrate": "node scripts/apply-schema.mjs",
-    "zoho:fill": "node scripts/zoho-fill.mjs"
+    "db:migrate": "node scripts/apply-schema.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.11.0",
+    "@radix-ui/react-collapsible": "^1.2.8",
+    "@radix-ui/react-label": "^2.1.23",
+    "@radix-ui/react-popover": "^1.5.1",
+    "@radix-ui/react-select": "^2.5.3",
+    "@radix-ui/react-separator": "^1.2.6",
+    "@radix-ui/react-slot": "^1.5.6",
+    "@radix-ui/react-tabs": "^1.2.8",
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.49.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
+    "lucide-react": "^1.96.0",
     "next": "^15.2.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "tailwind-merge": "^2.6.2",
+    "tailwindcss-animate": "^1.0.7",
     "zod": "^3.24.2"
   },
   "devDependencies": {

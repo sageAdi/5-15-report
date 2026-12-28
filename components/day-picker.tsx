@@ -3,6 +3,8 @@
 import { useRef } from "react";
 import { addDays, format, subDays } from "date-fns";
 import { SvgIcon } from "@/components/svg-icon";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface DayPickerProps {
   /** Selected day as "yyyy-MM-dd". */
@@ -25,27 +27,32 @@ export function DayPicker({ value, onChange, disabled }: DayPickerProps) {
     onChange(format(days > 0 ? addDays(d, days) : subDays(d, -days), "yyyy-MM-dd"));
   }
 
-  const arrowClass =
-    "rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-50";
-
   return (
     <div className="flex items-center gap-1.5" data-testid="day-picker">
       {value !== today && (
-        <button
-          type="button"
-          className="mr-1 text-xs font-semibold text-brand-600 hover:text-brand-800 disabled:opacity-50"
-          onClick={() => onChange(today)}
-          disabled={disabled}
-        >
+        <Button variant="link" size="sm" className="px-1" onClick={() => onChange(today)} disabled={disabled}>
           Today
-        </button>
+        </Button>
       )}
-      <button type="button" className={arrowClass} onClick={() => step(-1)} disabled={disabled} aria-label="Previous day">
-        ‹
-      </button>
+      <Button
+        variant="outline"
+        size="icon"
+        className="h-8 w-8"
+        onClick={() => step(-1)}
+        disabled={disabled}
+        aria-label="Previous day"
+        title="Previous day"
+      >
+        <SvgIcon src="/icons/chevron-left.svg" className="h-4 w-4" />
+      </Button>
 
-      <label className="relative flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus-within:border-brand-600">
-        <SvgIcon src="/icons/calendar.svg" className="h-4 w-4 text-slate-500" />
+      <label
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "relative cursor-pointer font-semibold focus-within:ring-1 focus-within:ring-ring"
+        )}
+      >
+        <SvgIcon src="/icons/calendar.svg" className="h-4 w-4 text-muted-foreground" />
         <span className="whitespace-nowrap">{format(parseDay(value), "EEE, MMM d, yyyy")}</span>
         <input
           ref={inputRef}
@@ -64,9 +71,17 @@ export function DayPicker({ value, onChange, disabled }: DayPickerProps) {
         />
       </label>
 
-      <button type="button" className={arrowClass} onClick={() => step(1)} disabled={disabled} aria-label="Next day">
-        ›
-      </button>
+      <Button
+        variant="outline"
+        size="icon"
+        className="h-8 w-8"
+        onClick={() => step(1)}
+        disabled={disabled}
+        aria-label="Next day"
+        title="Next day"
+      >
+        <SvgIcon src="/icons/chevron-right.svg" className="h-4 w-4" />
+      </Button>
     </div>
   );
 }
