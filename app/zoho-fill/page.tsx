@@ -33,7 +33,7 @@ export default function ZohoFillInstallPage() {
     <main className="mx-auto max-w-2xl space-y-6 p-6">
       <div className="space-y-4 mb-6">
         <Link href="/weekly-review" className="text-sm text-brand-700 underline">
-          ← Back to Weekly Review
+          ← Back to Weekly Report
         </Link>
         <PageHeader
           title="Install Zoho fill bookmark"
@@ -44,7 +44,7 @@ export default function ZohoFillInstallPage() {
       <section className="card space-y-4">
         <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
           <li>
-            In Weekly Review: <strong>Generate Zoho draft</strong> → <strong>Copy JSON</strong>
+            In Weekly Report: <strong>Generate Zoho draft</strong> → <strong>Copy JSON</strong>
           </li>
           <li>
             Click <strong>Copy bookmarklet</strong> below

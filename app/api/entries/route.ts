@@ -51,7 +51,6 @@ export async function POST(request: Request) {
       jira_description: body.jira_description ?? "",
       section_override: body.section_override || null,
       importance: body.importance || null,
-      status: body.status ?? "draft",
     })
     .select("*")
     .single();

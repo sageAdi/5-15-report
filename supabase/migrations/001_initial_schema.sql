@@ -8,11 +8,6 @@ exception when duplicate_object then null;
 end $$;
 
 do $$ begin
-  create type entry_status as enum ('draft', 'finalized');
-exception when duplicate_object then null;
-end $$;
-
-do $$ begin
   create type report_mode as enum ('developer', 'manager');
 exception when duplicate_object then null;
 end $$;
@@ -54,7 +49,6 @@ create table if not exists public.daily_entries (
   jira_description text default '',
   section_override text,
   importance text,
-  status entry_status not null default 'draft',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

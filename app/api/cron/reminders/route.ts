@@ -28,14 +28,13 @@ export async function GET(request: Request) {
         .from("daily_entries")
         .select("*", { count: "exact", head: true })
         .eq("user_id", user.id)
-        .eq("entry_date", today)
-        .eq("status", "finalized");
+        .eq("entry_date", today);
 
       if (!count) {
         reminders.push({
           userId: user.id,
           type: "daily_missing",
-          reason: `No finalized entry for ${today}`,
+          reason: `No entry for ${today}`,
         });
       }
     }

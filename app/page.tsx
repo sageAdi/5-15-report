@@ -80,8 +80,8 @@ export default async function HomePage() {
             <div className="inline-flex items-center justify-center rounded-lg bg-brand-50 p-2 text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition duration-200">
               <SvgIcon src="/icons/daily-entries.svg" className="h-6 w-6" />
             </div>
-            <h2 className="text-lg font-bold text-slate-900">Daily Entry</h2>
-            <p className="text-sm text-slate-500">Add and finalize today&apos;s work notes to build your week report.</p>
+            <h2 className="text-lg font-bold text-slate-900">Log Work</h2>
+            <p className="text-sm text-slate-500">Write a day&apos;s entry or fill in the whole week for your report.</p>
           </div>
           <span className="text-xs font-semibold text-brand-600 group-hover:underline flex items-center gap-1 mt-4">
             Log today&apos;s work &rarr;
@@ -96,11 +96,11 @@ export default async function HomePage() {
             <div className="inline-flex items-center justify-center rounded-lg bg-brand-50 p-2 text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition duration-200">
               <SvgIcon src="/icons/weekly-review.svg" className="h-6 w-6" />
             </div>
-            <h2 className="text-lg font-bold text-slate-900">Weekly Review</h2>
+            <h2 className="text-lg font-bold text-slate-900">Weekly Report</h2>
             <p className="text-sm text-slate-500">Review and finalize weekly 5-15 status reports and Zoho timesheets.</p>
           </div>
           <span className="text-xs font-semibold text-brand-600 group-hover:underline flex items-center gap-1 mt-4">
-            Go to weekly review &rarr;
+            Go to weekly report &rarr;
           </span>
         </Link>
 

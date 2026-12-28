@@ -168,7 +168,7 @@ To avoid visual variation between screens, every view in the application (except
    - Text label: "LogBridge" (using `typography.headline-md`).
    - Active hover state triggers a transition to `colors.primary-container`.
 2. **Navigation Items (Vertical stack)**:
-   - Four core links: **Daily Entries**, **Weekly Review**, **History**, and **Settings**.
+   - Core links: **Home**, **Log Work**, **Weekly Report**, **History**, and **Settings**.
    - **Active State** (`components.nav-link-active`): Highlighted using the brand accent `colors.primary-container` (#2563eb) with a left-edge indicator border.
    - **Inactive State** (`components.nav-link-inactive`): Colored in secondary text `colors.secondary` (#475569) with a smooth transition to active styling on hover.
 3. **Profile & Sign Out (Bottom-aligned)**:
@@ -208,22 +208,25 @@ To achieve total layout consistency across all views:
 
 Here is how the main screens should be structured:
 
-### 1. Daily Entry Screen
-Allows users to log task entries and view recent ones.
-- **Header**: Left-aligned "Daily Entries" title.
+### Week Picker (shared)
+Every screen that works on one week uses `components/week-picker.tsx`: ‹ › buttons to step one week, and a "📅 Dec 7 – 11, 2026" button that opens a Mon–Fri calendar where clicking a row selects that week (plus "Go to this week"). It sits in the page header, right-aligned. Don't build a second week selector.
+
+### 1. Log Work Screen
+Allows users to log task entries one day at a time or a whole week at once. Two tabs:
+- **Header**: Left-aligned "Log Work" title.
+- **Daily Entry tab**: a Day Picker (`components/day-picker.tsx`, same look as the Week Picker) in the page header. Picking a date loads that day's entry straight into the form; there is no separate list. Days with several entries show switcher pills plus "+ New". Footer: a trash icon button (Delete, with tooltip and aria-label) and Save. Entries have no draft/finalized status. Use icon-only buttons for universally understood actions (delete); keep text on primary actions.
+- **Both tabs** are built from the same parts in `app/daily-entry/entry-ui.tsx` (EntryCard, EntryRow, DateBadge), so the daily form is one row of the weekly layout.
+- **Weekly Entry tab**: a Mon–Fri table for the week chosen with the shared Week Picker in the page header (shown only on this tab). One editable row per day (title + what was done), "+ Add row" for extra entries on a day, and a "Save week" button. When GitHub credentials are set in Settings, "Fill week from GitHub" writes one AI summary per day into the table for review before saving; otherwise a note links to Settings.
 - **Daily Entry Form**:
   - **Date** (using standard date input).
   - **Short Title** (using `components.input-field` text input).
   - **What Was Done** (using `components.input-field` textarea for work done).
   - **Action**: "Add Entry" button (`components.button-primary`) aligned to the bottom right of the form.
-- **Recent Entries Section**:
-  - A clean table listing recent entries with columns for `Date`, `Short Title`, and `What was done`.
-  - Pagination controls at the bottom of the table to browse through older entries.
 
-### 2. Weekly Review Screen
+### 2. Weekly Report Screen (`/weekly-review`)
 Crucial Monday morning flow.
-- **Header**: Left-aligned "Weekly Review" title.
-- **Week Selector**: An input control at the top to select the target week.
+- **Header**: Left-aligned "Weekly Report" title.
+- **Week Selector**: the shared Week Picker (`components/week-picker.tsx`) in the page header.
 - **Layout Tabs**: Tabs to switch between two main sub-views:
   1. **5-15 Report**:
      - The AI-Generated Draft report inside a `components.card` text editor.

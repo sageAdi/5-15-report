@@ -32,7 +32,7 @@ async function loadEntriesInWeek(
 
 /**
  * Resolve which work week to report on:
- * 1. Previous Mon–Fri if it has any entries (draft or finalized)
+ * 1. Previous Mon–Fri if it has any entries
  * 2. Else current Mon–Fri if it has entries
  * 3. Else the Mon–Fri week of the user's most recent entry
  * 4. Else previous week with an empty list

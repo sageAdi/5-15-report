@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (entries.length === 0) {
     return NextResponse.json(
       {
-        error: `No daily entries found for week ${week.weekStartStr} to ${week.weekEndStr}. Add entries on Daily Entry, then generate again.`,
+        error: `No daily entries found for week ${week.weekStartStr} to ${week.weekEndStr}. Add entries on Log Work, then generate again.`,
       },
       { status: 400 }
     );

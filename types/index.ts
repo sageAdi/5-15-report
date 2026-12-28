@@ -1,5 +1,4 @@
 export type UserRole = "developer" | "manager";
-export type EntryStatus = "draft" | "finalized";
 export type ReportMode = "developer" | "manager";
 export type ReportStatus = "generated" | "edited" | "approved" | "draft_created";
 
@@ -29,7 +28,6 @@ export interface DailyEntry {
   jira_description: string;
   section_override: string | null;
   importance: string | null;
-  status: EntryStatus;
   created_at: string;
   updated_at: string;
 }
@@ -66,7 +64,6 @@ export interface DailyEntryInput {
   jira_description?: string;
   section_override?: string | null;
   importance?: string | null;
-  status?: EntryStatus;
 }
 
 export interface UserSettingsInput {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { isErrorResponse, requireSessionUser } from "@/lib/api-auth";
-import type { DailyEntryInput, EntryStatus } from "@/types";
+import type { DailyEntryInput } from "@/types";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -12,7 +12,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (isErrorResponse(auth)) return auth;
 
   const { id } = await context.params;
-  const body = (await request.json()) as Partial<DailyEntryInput> & { status?: EntryStatus };
+  const body = (await request.json()) as Partial<DailyEntryInput>;
   const supabase = getSupabaseAdmin();
 
   const { data: existing, error: fetchError } = await supabase
@@ -40,7 +40,6 @@ export async function PATCH(request: Request, context: RouteContext) {
       section_override:
         body.section_override !== undefined ? body.section_override : existing.section_override,
       importance: body.importance !== undefined ? body.importance : existing.importance,
-      status: body.status ?? existing.status,
     })
     .eq("id", id)
     .select("*")

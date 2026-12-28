@@ -69,8 +69,8 @@ Outlook Graph draft creation is gated by `OUTLOOK_ENABLED`:
 
 - Magic-link sign-in
 - User settings (manager, timezone, CC)
-- Daily entry CRUD with draft/finalized status
-- AI weekly report generation from finalized entries (previous Mon–Fri)
+- Daily entry CRUD
+- AI weekly report generation from daily entries (previous Mon–Fri)
 - Weekly review, edit, approve
 - Copy / mailto helpers when Outlook is disabled
 - Report history

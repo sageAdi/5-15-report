@@ -5,7 +5,7 @@
 Build a cloud-based web app where a user can:
 
 - Add daily work notes from phone or laptop
-- Convert finalized weekly notes into a 5-15 report using AI
+- Convert weekly notes into a 5-15 report using AI
 - Review and edit the generated report every Monday
 - Create an Outlook draft for the manager after explicit approval
 - Access report history from anywhere
@@ -43,7 +43,7 @@ The system should support both:
 - Weekly source window: previous Monday to previous Friday
 - Weekends are excluded from both subject and report content
 - Reports are generated in the user's local timezone
-- Only finalized daily entries are used for generation
+- All daily entries in the report week are used for generation
 - Users can edit daily entries until weekly approval
 - If entries change after approval, a new report draft must be generated
 
@@ -100,8 +100,7 @@ Thanks,
   - Jira description
   - Optional section override
   - Optional importance
-  - Status
-- Finalize the entries when ready
+- Edit or delete entries any time before the report is generated
 
 ### Monday Workflow
 
@@ -116,7 +115,7 @@ Thanks,
 
 ## Reminders
 
-- Weekday reminder at 6:00 PM IST if no finalized entry exists for that day
+- Weekday reminder at 6:00 PM IST if no entry exists for that day
 - Monday reminder at 9:00 AM IST to review the generated weekly report
 
 ## Recommended Tech Stack
@@ -155,7 +154,6 @@ Thanks,
 - Jira description
 - Optional section override
 - Optional importance
-- Status: `draft` or `finalized`
 
 ### Weekly Reports
 

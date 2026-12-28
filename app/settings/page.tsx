@@ -151,7 +151,7 @@ export default function SettingsPage() {
           <div>
             <h3 className="text-sm font-semibold text-slate-700 mb-1">GitHub integration</h3>
             <p className="text-xs text-slate-500">
-              Used to fetch your commit messages on the Daily Entry page.{" "}
+              Used to fill the Weekly Entry tab on the Log Work page from your commits.{" "}
               <a
                 href="https://github.com/settings/tokens/new?description=5-15+report&scopes=repo"
                 target="_blank"

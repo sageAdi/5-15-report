@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import type { ZohoTimesheetDraft } from "@/lib/zoho-timesheet";
 import type { DailyEntry, WeeklyReport } from "@/types";
 import { PageHeader } from "@/components/page-header";
+import { WeekPicker } from "@/components/week-picker";
 import { SvgIcon } from "@/components/svg-icon";
+import { useTabParam } from "@/lib/use-tab-param";
+
+const tabIds = ["report", "zoho"] as const;
 
 interface ReviewPayload {
   report: WeeklyReport | null;
@@ -21,6 +25,14 @@ interface ReviewPayload {
 }
 
 export default function WeeklyReviewPage() {
+  return (
+    <Suspense>
+      <WeeklyReview />
+    </Suspense>
+  );
+}
+
+function WeeklyReview() {
   const [data, setData] = useState<ReviewPayload | null>(null);
   const [editedBody, setEditedBody] = useState("");
   const [loading, setLoading] = useState(true);
@@ -29,16 +41,8 @@ export default function WeeklyReviewPage() {
   const [zohoUsedLlm, setZohoUsedLlm] = useState(false);
   const [zohoLoading, setZohoLoading] = useState(false);
   const [zohoFillLoading, setZohoFillLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<"report" | "zoho">("report");
+  const [activeTab, setActiveTab] = useTabParam(tabIds, "report");
   const [selectedMonday, setSelectedMonday] = useState("");
-  const [showCalendar, setShowCalendar] = useState(false);
-  const [calendarMonth, setCalendarMonth] = useState<Date>(new Date());
-
-  useEffect(() => {
-    if (selectedMonday) {
-      setCalendarMonth(new Date(selectedMonday + "T12:00:00"));
-    }
-  }, [selectedMonday]);
 
   async function loadReview(date?: string) {
     setLoading(true);
@@ -253,137 +257,11 @@ export default function WeeklyReviewPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Weekly Review"
+        title="Weekly Report"
         description="Review and finalize your weekly generated report."
       >
         {data && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Select Week:
-            </span>
-            
-            {/* Custom Popover Week Picker (Monday to Friday only) */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setShowCalendar(!showCalendar)}
-                className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-3 py-1.5 text-xs font-semibold shadow-sm focus:border-brand-600 focus:outline-none flex items-center gap-2"
-              >
-                <SvgIcon src="/icons/calendar.svg" className="h-4 w-4 text-slate-500" />
-                <span>
-                  Week of {data.weekStart}
-                </span>
-              </button>
-
-              {showCalendar && (
-                <>
-                  <div className="fixed inset-0 z-10" onClick={() => setShowCalendar(false)} />
-                  <div className="absolute right-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-4 shadow-xl z-20 space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                      <button
-                        type="button"
-                        className="p-1 hover:bg-slate-100 rounded text-slate-600 transition"
-                        onClick={() => {
-                          setCalendarMonth((prev) => {
-                            const d = new Date(prev);
-                            d.setMonth(d.getMonth() - 1);
-                            return d;
-                          });
-                        }}
-                      >
-                        &larr;
-                      </button>
-                      <span className="text-sm font-bold text-slate-900">
-                        {calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-                      </span>
-                      <button
-                        type="button"
-                        className="p-1 hover:bg-slate-100 rounded text-slate-600 transition"
-                        onClick={() => {
-                          setCalendarMonth((prev) => {
-                            const d = new Date(prev);
-                            d.setMonth(d.getMonth() + 1);
-                            return d;
-                          });
-                        }}
-                      >
-                        &rarr;
-                      </button>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="grid grid-cols-5 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                        <span>M</span>
-                        <span>T</span>
-                        <span>W</span>
-                        <span>T</span>
-                        <span>F</span>
-                      </div>
-
-                      {(() => {
-                        const year = calendarMonth.getFullYear();
-                        const month = calendarMonth.getMonth();
-                        const firstDay = new Date(year, month, 1);
-                        const firstDayOfWeek = firstDay.getDay();
-                        const diff = 1 - (firstDayOfWeek === 0 ? 7 : firstDayOfWeek);
-                        const startMonday = new Date(year, month, 1 + diff);
-
-                        const weeks = [];
-                        let current = new Date(startMonday);
-                        for (let i = 0; i < 6; i++) {
-                          weeks.push(new Date(current));
-                          current.setDate(current.getDate() + 7);
-                        }
-
-                        return weeks.map((weekMon, idx) => {
-                          const weekMonStr = `${weekMon.getFullYear()}-${String(weekMon.getMonth() + 1).padStart(2, "0")}-${String(weekMon.getDate()).padStart(2, "0")}`;
-                          const isSelected = selectedMonday === weekMonStr;
-                          
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => {
-                                loadReview(weekMonStr);
-                                setShowCalendar(false);
-                              }}
-                              className={`grid grid-cols-5 w-full text-center py-1.5 rounded-lg text-xs transition duration-150 group hover:bg-brand-50 ${
-                                isSelected ? "bg-brand-600 text-white hover:bg-brand-600" : "text-slate-700 hover:text-brand-700"
-                              }`}
-                            >
-                              {[0, 1, 2, 3, 4].map((dayIdx) => {
-                                const dayDate = new Date(weekMon);
-                                dayDate.setDate(weekMon.getDate() + dayIdx);
-                                const isCurrentMonth = dayDate.getMonth() === month;
-                                return (
-                                  <span
-                                    key={dayIdx}
-                                    className={`font-medium ${
-                                      isSelected
-                                        ? "text-white"
-                                        : isCurrentMonth
-                                        ? "text-slate-800 group-hover:text-brand-700"
-                                        : "text-slate-300"
-                                    }`}
-                                  >
-                                    {dayDate.getDate()}
-                                  </span>
-                                );
-                              })}
-                            </button>
-                          );
-                        });
-                      })()}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-
-            <span className="hidden sm:inline text-xs font-medium text-slate-400">
-              ({data.weekStart} to {data.weekEnd})
-            </span>
-          </div>
+          <WeekPicker value={data.weekStart} onChange={(monday) => loadReview(monday)} disabled={loading} />
         )}
       </PageHeader>
       
@@ -560,15 +438,6 @@ export default function WeeklyReviewPage() {
                                 <p className="text-sm font-semibold text-slate-800 leading-snug">
                                   {entry.short_title || entry.jira_title || "(No title)"}
                                 </p>
-                                {entry.status === "finalized" ? (
-                                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-emerald-600 bg-emerald-50 rounded-full px-2 py-0.5 border border-emerald-100">
-                                    Finalized
-                                  </span>
-                                ) : (
-                                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-amber-600 bg-amber-50 rounded-full px-2 py-0.5 border border-amber-100">
-                                    Draft
-                                  </span>
-                                )}
                               </div>
                               {entry.work_done && (
                                 <p className="mt-1.5 text-xs text-slate-500 line-clamp-3 leading-relaxed">

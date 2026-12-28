@@ -14,12 +14,12 @@ const navItems = [
   },
   {
     href: "/daily-entry",
-    label: "Daily Entries",
+    label: "Log Work",
     iconSrc: "/icons/daily-entries.svg",
   },
   {
     href: "/weekly-review",
-    label: "Weekly Review",
+    label: "Weekly Report",
     iconSrc: "/icons/weekly-review.svg",
   },
   {
