@@ -270,7 +270,7 @@ function WeeklyReview() {
                   </div>
                   <Textarea
                     data-testid="report-body"
-                    className="min-h-[340px] resize-none border-0 bg-transparent p-0 font-mono text-sm shadow-none focus-visible:ring-0"
+                    className="min-h-[340px] resize-none border-0 bg-transparent p-0 text-sm leading-relaxed shadow-none focus-visible:ring-0"
                     value={editedBody}
                     onChange={(e) => setEditedBody(e.target.value)}
                     placeholder="Generate a report to begin editing..."
@@ -481,11 +481,11 @@ function WeeklyReview() {
                               <TableCell className="whitespace-nowrap text-muted-foreground">{row.job_name}</TableCell>
                               <TableCell className="max-w-xs text-secondary-foreground">{row.work_item}</TableCell>
                               {zohoDates.map((date) => (
-                                <TableCell key={date} className="font-mono tabular-nums text-secondary-foreground">
+                                <TableCell key={date} className="tabular-nums text-secondary-foreground">
                                   {row.time_entries[date] ?? "00:00"}
                                 </TableCell>
                               ))}
-                              <TableCell className="font-mono font-semibold tabular-nums">{row.total}</TableCell>
+                              <TableCell className="font-semibold tabular-nums">{row.total}</TableCell>
                             </TableRow>
                           ))
                         ) : (
@@ -501,11 +501,11 @@ function WeeklyReview() {
                         <TableRow className="bg-muted/50 font-semibold hover:bg-muted/50">
                           <TableCell colSpan={4}>Daily Totals</TableCell>
                           {zohoDates.map((date) => (
-                            <TableCell key={date} className="font-mono tabular-nums">
+                            <TableCell key={date} className="tabular-nums">
                               {zohoDraft ? zohoDraft.daily_totals[date] : "00:00"}
                             </TableCell>
                           ))}
-                          <TableCell className="font-mono font-bold tabular-nums text-primary">
+                          <TableCell className="font-bold tabular-nums text-primary">
                             {zohoDraft ? zohoDraft.week.total_hours : "00:00"}
                           </TableCell>
                         </TableRow>

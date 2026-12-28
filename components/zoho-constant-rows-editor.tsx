@@ -191,13 +191,13 @@ export function ZohoConstantRowsEditor({ onSaved }: ConstantRowsEditorProps) {
                             min={0}
                             max={480}
                             step={5}
-                            className="w-20 font-mono tabular-nums"
+                            className="w-20 tabular-nums"
                             value={row.minutes_by_weekday[day.key] ?? 0}
                             onChange={(event) => updateMinutes(index, day.key, event.target.value)}
                           />
                         </TableCell>
                       ))}
-                      <TableCell className="font-mono tabular-nums text-muted-foreground">
+                      <TableCell className="tabular-nums text-muted-foreground">
                         {minutesToHhMm(weekMinutes)}
                       </TableCell>
                       <TableCell className="text-right">
